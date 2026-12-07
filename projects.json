@@ -1,7 +1,7 @@
 [
   {
     "title": "ButterOS",
-    "description": "A small browser-based operating system with a focus on simplicity and ease of use.",
+    "description": "A small web based operating system that I made that runs on the browser.",
     "tags": ["JavaScript", "HTML", "CSS"],
     "url": "https://butteros.blrc.me/"
   },
