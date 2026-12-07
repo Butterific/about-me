@@ -14,7 +14,7 @@
   {
     "title": "Fish",
     "description": "A goofy discord bot",
-    "tags": ["JavaScript", "Shell", "Python"],
+    "tags": ["JavaScript", "Shell", "Python", "TypeScript"],
     "url": "https://fish.butterlabs.app/"
   }
 ]
