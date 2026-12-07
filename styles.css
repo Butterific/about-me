@@ -45,6 +45,33 @@ canvas {
   padding: 64px 0;
 }
 
+.contact-row {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  width: min(720px, 100%);
+  margin: 0 auto 34px;
+  font-size: 13px;
+}
+
+.contact-label {
+  color: var(--muted);
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+}
+
+.contact-row a {
+  color: var(--ink);
+  font-weight: 700;
+  text-decoration-color: var(--lime);
+  text-underline-offset: 4px;
+}
+
+.contact-row a:hover {
+  color: var(--lime);
+}
+
 .intro {
   max-width: 720px;
   margin: 0 auto 54px;
