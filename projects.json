@@ -4,5 +4,11 @@
     "description": "A small browser-based operating system with a focus on simplicity and ease of use.",
     "tags": ["JavaScript", "HTML", "CSS"],
     "url": "https://butteros.blrc.me/"
+  },
+  {
+    "title": "PomodoroStudy",
+    "description": "Basically a study timer app which has different modes and music.",
+    "tags": ["JavaScript", "HTML", "CSS"],
+    "url": "https://pomodorostudy.blrc.me/"
   }
 ]
