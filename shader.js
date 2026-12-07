@@ -1,22 +1,19 @@
 import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.158.0/build/three.module.js';
 
-// ============== Inline Shaders ==============
+// ============== Shaders ==============
 
-// 1. Pass-through vertex shader for the 2D offscreen fluid simulation
 const fluidVertexShader = `
   varying vec2 vUv;
   void main() {
     vUv = uv;
-    gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
+    gl_Position = vec4(position.xy, 0.0, 1.0);
   }
 `;
 
-// 2. Fluid simulation fragment shader (unchanged core, drives interactive ripples)
+// Lighter 4-step advection fluid sim running at 256x256
 const fluidShader = `
   precision highp float;
 
-  uniform float uSoftReset;
-  uniform float iTime;
   uniform vec2 iResolution;
   uniform vec4 iMouse;
   uniform int iFrame;
@@ -25,89 +22,63 @@ const fluidShader = `
   uniform float uBrushStrength;
   uniform float uFluidDecay;
   uniform float uTrailLength;
-  uniform float uStopDecay;
   uniform float uFlowSpeed;
 
   varying vec2 vUv;
-  vec2 ur, U;
 
   float ln(vec2 p, vec2 a, vec2 b) {
-    return length(p - a - (b - a) * clamp(dot(p - a, b - a) / dot(b - a, b - a), 0.0, 1.0));
+    vec2 ba = b - a;
+    float h = clamp(dot(p - a, ba) / max(dot(ba, ba), 1e-5), 0.0, 1.0);
+    return length(p - a - ba * h);
   }
 
-  vec4 t(vec2 v, int a, int b) {
-    return texture2D(iPreviousFrame, fract((v + vec2(float(a), float(b))) / ur));
-  }
-
-  vec4 t(vec2 v) {
-    return texture2D(iPreviousFrame, fract(v / ur));
-  }
-
-  float area(vec2 a, vec2 b, vec2 c) {
-    float A = length(b - c), B = length(c - a), C = length(a - b), s = 0.5 * (A + B + C);
-    return sqrt(max(0.0, s * (s - A) * (s - B) * (s - C)));
+  vec4 samplePrev(vec2 coord) {
+    return texture2D(iPreviousFrame, fract(coord / iResolution));
   }
 
   void main() {
-    U = vUv * iResolution;
-    ur = iResolution.xy;
+    vec2 U = vUv * iResolution;
 
     if (iFrame < 1) {
-      float w = 0.5 + sin(0.2 * U.x) * 0.5;
-      float q = length(U - 0.5 * ur);
-      gl_FragColor = vec4(0.1 * exp(-0.001 * q * q), 0.0, 0.0, w);
-    } else {
-      vec2 v = U, A = v + vec2(1,1), B = v + vec2(1,-1), C = v + vec2(-1,1), D = v + vec2(-1,-1);
-
-      for (int i = 0; i < 8; i++) {
-        v -= uFlowSpeed * t(v).xy;
-        A -= uFlowSpeed * t(A).xy;
-        B -= uFlowSpeed * t(B).xy;
-        C -= uFlowSpeed * t(C).xy;
-        D -= uFlowSpeed * t(D).xy;
-      }
-
-      vec4 me = t(v);
-      vec4 n = t(v, 0, 1), e = t(v, 1, 0), s = t(v, 0, -1), wv = t(v, -1, 0);
-      vec4 ne = 0.25 * (n + e + s + wv);
-      me = mix(t(v), ne, vec4(0.15, 0.15, 0.95, 0.0));
-      me.z -= uFlowSpeed * 0.01 * ((area(A, B, C) + area(B, C, D)) - 4.0);
-
-      vec4 pr = vec4(e.z, wv.z, n.z, s.z);
-      me.xy = me.xy + (100.0 * uFlowSpeed) * vec2(pr.x - pr.y, pr.z - pr.w) / ur;
-
-      float decay = pow(uFluidDecay, max(uFlowSpeed, 0.001));
-      me.xy *= decay;
-      me.z  *= uTrailLength;
-
-      if (iMouse.z > 0.0) {
-        vec2 mousePos  = iMouse.xy;
-        vec2 mousePrev = iMouse.zw;
-        float q = ln(U, mousePos, mousePrev);
-        vec2 m = mousePos - mousePrev;
-        float l = length(m);
-        if (l > 0.0) m = min(l, 10.0) * m / l;
-
-        float brushSizeFactor = 1e-4 / uBrushSize;
-        float strengthFactor  = 0.03 * uBrushStrength;
-        float falloff = pow(exp(-brushSizeFactor * q * q * q), 0.5);
-
-        me.xyw += (strengthFactor * max(uFlowSpeed, 0.5)) * falloff * vec3(m, 10.0);
-
-        if (length(mousePos - mousePrev) < 2.0) {
-          float influence = exp(-length(U - mousePos) * 0.01);
-          float cursorDecay = mix(1.0, uStopDecay, influence);
-          me.xy *= cursorDecay;
-          me.z  *= cursorDecay;
-        }
-      }
-      me = mix(me, vec4(0.0), uSoftReset);
-      gl_FragColor = clamp(me, -0.4, 0.4);
+      gl_FragColor = vec4(0.0);
+      return;
     }
+
+    vec2 v = U;
+    for (int i = 0; i < 4; i++) {
+      v -= uFlowSpeed * samplePrev(v).xy;
+    }
+
+    vec4 me = samplePrev(v);
+    vec4 n = samplePrev(v + vec2(0.0, 1.0));
+    vec4 s = samplePrev(v - vec2(0.0, 1.0));
+    vec4 e = samplePrev(v + vec2(1.0, 0.0));
+    vec4 w = samplePrev(v - vec2(1.0, 0.0));
+
+    // Diffuse & pressure gradient
+    vec4 avg = 0.25 * (n + s + e + w);
+    me = mix(me, avg, vec4(0.18, 0.18, 0.9, 0.0));
+    me.xy += (40.0 * uFlowSpeed) * vec2(e.z - w.z, n.z - s.z) / iResolution;
+
+    me.xy *= uFluidDecay;
+    me.z  *= uTrailLength;
+
+    if (iMouse.z > 0.0) {
+      float q = ln(U, iMouse.xy, iMouse.zw);
+      vec2 m = iMouse.xy - iMouse.zw;
+      float l = length(m);
+      if (l > 0.0) m = min(l, 8.0) * (m / l);
+
+      float falloff = exp(-(q * q) / max(uBrushSize * uBrushSize, 1.0));
+      me.xy += (0.04 * uBrushStrength) * falloff * m;
+      me.z  += (0.15 * uBrushStrength) * falloff;
+    }
+
+    gl_FragColor = clamp(me, -0.35, 0.35);
   }
 `;
 
-// 3. 3D Landscape Vertex Shader (procedural fBM terrain + fluid displacement)
+// Smooth procedural hills + fluid ripple displacement + analytical finite-difference normals
 const landscapeVertexShader = `
   uniform float iTime;
   uniform sampler2D iFluid;
@@ -115,14 +86,13 @@ const landscapeVertexShader = `
   uniform float uIdleSpeed;
   uniform float uTerrainHeight;
 
-  varying vec2 vUv;
   varying float vElevation;
+  varying vec3 vNormal;
   varying vec3 vWorldPos;
   varying float vFluidEnergy;
 
-  // Compact 2D value noise + fBM for rolling mountains
   float hash(vec2 p) {
-    return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453123);
+    return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453);
   }
 
   float noise(vec2 p) {
@@ -130,194 +100,160 @@ const landscapeVertexShader = `
     vec2 f = fract(p);
     vec2 u = f * f * (3.0 - 2.0 * f);
     return mix(
-      mix(hash(i + vec2(0.0, 0.0)), hash(i + vec2(1.0, 0.0)), u.x),
+      mix(hash(i), hash(i + vec2(1.0, 0.0)), u.x),
       mix(hash(i + vec2(0.0, 1.0)), hash(i + vec2(1.0, 1.0)), u.x),
       u.y
     );
   }
 
   float fbm(vec2 p) {
-    float value = 0.0;
-    float amp = 0.5;
+    float v = 0.0;
+    float a = 0.5;
     mat2 rot = mat2(0.8, 0.6, -0.6, 0.8);
-    for (int i = 0; i < 5; i++) {
-      value += amp * noise(p);
-      p = rot * p * 2.05;
-      amp *= 0.5;
+    for (int i = 0; i < 4; i++) {
+      v += a * noise(p);
+      p = rot * p * 2.02;
+      a *= 0.5;
     }
-    return value;
+    return v;
+  }
+
+  float getHeight(vec2 uv) {
+    vec4 fluid = texture2D(iFluid, uv);
+    vec2 p = uv * 3.8 + vec2(0.0, iTime * uIdleSpeed * 0.12);
+    p += fluid.xy * uDistortionAmount * 0.6;
+
+    float h = fbm(p);
+    // Smooth rolling valleys and soft peaks
+    h = smoothstep(0.15, 0.88, h) * uTerrainHeight;
+    // Gentle fluid lift
+    h += (fluid.z * 1.4 + (fluid.x + fluid.y) * 0.5) * uDistortionAmount;
+    return h;
   }
 
   void main() {
-    vUv = uv;
-
-    // Sample fluid buffer to warp coordinates and lift terrain
+    float h = getHeight(uv);
     vec4 fluid = texture2D(iFluid, uv);
-    float fluidWave = (fluid.x + fluid.y) * 1.5 + fluid.z * 2.0;
-    vFluidEnergy = length(fluid.xy);
+    vFluidEnergy = clamp(length(fluid.xy) * 2.5 + abs(fluid.z), 0.0, 1.0);
 
-    // Slowly drift terrain forward along Z
-    vec2 terrainCoord = uv * 5.0 + vec2(0.0, iTime * uIdleSpeed * 0.15);
-    terrainCoord += fluid.xy * uDistortionAmount * 1.5;
-
-    // Ridge-like mountain height
-    float baseHeight = fbm(terrainCoord);
-    float ridge = 1.0 - abs(baseHeight * 2.0 - 1.0);
-    float elevation = mix(baseHeight, ridge * ridge, 0.45) * uTerrainHeight;
-
-    // Add interactive fluid wave height
-    elevation += fluidWave * uDistortionAmount * 2.5;
+    // Smooth normal via finite differences
+    float eps = 0.008;
+    float hL = getHeight(uv - vec2(eps, 0.0));
+    float hR = getHeight(uv + vec2(eps, 0.0));
+    float hD = getHeight(uv - vec2(0.0, eps));
+    float hU = getHeight(uv + vec2(0.0, eps));
+    // Plane is 16x16 world units, so eps in UV = eps * 16.0 in world space
+    float stepWorld = eps * 16.0;
+    vec3 localNormal = normalize(vec3(hL - hR, hD - hU, 2.0 * stepWorld));
 
     vec3 displaced = position;
-    // PlaneGeometry is rotated -PI/2 on X, so local Z is world Y (up)
-    displaced.z += elevation;
+    displaced.z += h;
 
-    vElevation = elevation;
-    vec4 worldPosition = modelMatrix * vec4(displaced, 1.0);
-    vWorldPos = worldPosition.xyz;
+    vElevation = h;
+    vNormal = normalize(mat3(modelMatrix) * localNormal);
 
-    gl_Position = projectionMatrix * viewMatrix * worldPosition;
+    vec4 worldPos = modelMatrix * vec4(displaced, 1.0);
+    vWorldPos = worldPos.xyz;
+    gl_Position = projectionMatrix * viewMatrix * worldPos;
   }
 `;
 
-// 4. 3D Landscape Fragment Shader (elevation colors + directional lighting + fog)
+// Soft atmospheric twilight shading
 const landscapeFragmentShader = `
   precision highp float;
 
-  uniform vec3 uColor1; // Valley / low ground
+  uniform vec3 uColor1; // Fog / deep valley
   uniform vec3 uColor2; // Mid-slope
-  uniform vec3 uColor3; // High ridge / shadow
-  uniform vec3 uColor4; // Peak / fluid highlight
+  uniform vec3 uColor3; // High ridge
+  uniform vec3 uColor4; // Subtle peak / ripple accent
   uniform float uColorIntensity;
-  uniform float uSoftness;
   uniform float uTerrainHeight;
 
-  varying vec2 vUv;
   varying float vElevation;
+  varying vec3 vNormal;
   varying vec3 vWorldPos;
   varying float vFluidEnergy;
 
   void main() {
-    // Reconstruct surface normal in world space using screen-space derivatives
-    vec3 dx = dFdx(vWorldPos);
-    vec3 dy = dFdy(vWorldPos);
-    vec3 normal = normalize(cross(dx, dy));
+    vec3 N = normalize(vNormal);
+    vec3 V = normalize(cameraPosition - vWorldPos);
 
-    // Normalized height [0..1]
     float h = clamp(vElevation / max(uTerrainHeight, 0.001), 0.0, 1.0);
-    float soft = clamp(uSoftness * 0.15, 0.02, 0.45);
 
-    // Blend colors by elevation
-    vec3 col = mix(uColor1, uColor2, smoothstep(0.15 - soft, 0.55 + soft, h));
-    col = mix(col, uColor3, smoothstep(0.55 - soft, 0.85 + soft, h));
-    col = mix(col, uColor4, smoothstep(0.75, 1.0, h) * 0.7 + clamp(vFluidEnergy * 2.0, 0.0, 0.6));
+    // Layered elevation palette
+    vec3 albedo = mix(uColor1, uColor2, smoothstep(0.1, 0.55, h));
+    albedo = mix(albedo, uColor3, smoothstep(0.5, 0.92, h));
+    albedo = mix(albedo, uColor4, vFluidEnergy * 0.35 + smoothstep(0.82, 1.0, h) * 0.25);
 
-    // Simple directional sun + ambient light
-    vec3 lightDir = normalize(vec3(0.5, 0.8, 0.4));
-    float diff = max(dot(normal, lightDir), 0.0);
-    float lighting = 0.35 + 0.65 * diff;
-    col *= lighting * uColorIntensity * 1.6;
+    // Soft wrap-around sun + cool sky ambient
+    vec3 sunDir = normalize(vec3(-0.6, 0.45, -0.65));
+    float diff = clamp((dot(N, sunDir) + 0.35) / 1.35, 0.0, 1.0);
+    float fresnel = pow(1.0 - max(dot(N, V), 0.0), 3.0);
 
-    // Distance fog fading into uColor1 at the horizon
+    vec3 col = albedo * (0.35 + 0.75 * diff) * uColorIntensity;
+    col += uColor4 * fresnel * 0.18;
+
+    // Seamless radial + distance fog into uColor1
     float dist = length(cameraPosition - vWorldPos);
-    float fogFactor = smoothstep(5.0, 14.0, dist);
-    col = mix(col, uColor1 * uColorIntensity, fogFactor);
+    float fog = smoothstep(5.5, 13.5, dist);
+    col = mix(col, uColor1, fog);
 
     gl_FragColor = vec4(col, 1.0);
   }
 `;
 
-// ============== Helpers ==============
-const asNumber = (v, d) => {
-  const n = parseFloat(v);
-  return Number.isFinite(n) ? n : d;
-};
-const asBoolean = (v, d = false) => {
-  if (v == null) return d;
-  const s = String(v).toLowerCase().trim();
-  return s === '1' || s === 'true' || s === 'yes' || s === 'on';
-};
-const asColorLinear = (hexOrCss, fallbackHex = '#ffffff') => {
-  let c;
-  try { c = new THREE.Color(hexOrCss || fallbackHex); }
-  catch { c = new THREE.Color(fallbackHex); }
+// ============== Config & Setup ==============
+const asNumber = (v, d) => (Number.isFinite(parseFloat(v)) ? parseFloat(v) : d);
+const asBoolean = (v, d = false) =>
+  v == null ? d : ['1', 'true', 'yes', 'on'].includes(String(v).toLowerCase().trim());
+const asColorLinear = (hex, fallback = '#ffffff') => {
+  const c = new THREE.Color(hex || fallback);
   c.convertSRGBToLinear();
   return [c.r, c.g, c.b];
 };
 
-// ============== Root & Attributes ==============
 const componentEl = document.querySelector('[fc-fluid-gradient="component"]') || document.body;
-
-const guiEnabled = asBoolean(componentEl.getAttribute('fc-fluid-gradient-gui'), false);
-const guiTitle   = componentEl.getAttribute('fc-fluid-gradient-gui-title') || 'Landscape Controls';
-
-const defaults = {
-  brushSize:         15.0,
-  brushStrength:     0.8,
-  distortionAmount:  0.6,
-  fluidDecay:        0.96,
-  trailLength:       0.6,
-  stopDecay:         0.85,
-  color1:            '#0b1020', // Deep valley / fog
-  color2:            '#ba8e23', // Foothills
-  color3:            '#1a2234', // Mountain slopes
-  color4:            '#94fa92', // Peaks / ripple glow
-  colorIntensity:    1.0,
-  softness:          1.0,
-  dprMax:            1.5,
-  flowSpeed:         0.5,
-  idleSpeed:         0.6,
-  terrainHeight:     2.2,
-};
-
 const attr = (name) => componentEl.getAttribute(name);
 
 const config = {
-  brushSize:        asNumber(attr('fc-fluid-gradient-brush-size'),        defaults.brushSize),
-  brushStrength:    asNumber(attr('fc-fluid-gradient-brush-strength'),    defaults.brushStrength),
-  distortionAmount: asNumber(attr('fc-fluid-gradient-distortion-amount'), defaults.distortionAmount),
-  fluidDecay:       asNumber(attr('fc-fluid-gradient-fluid-decay'),       defaults.fluidDecay),
-  trailLength:      asNumber(attr('fc-fluid-gradient-trail-length'),      defaults.trailLength),
-  stopDecay:        asNumber(attr('fc-fluid-gradient-stop-decay'),        defaults.stopDecay),
-  color1:           attr('fc-fluid-gradient-color-1') || defaults.color1,
-  color2:           attr('fc-fluid-gradient-color-2') || defaults.color2,
-  color3:           attr('fc-fluid-gradient-color-3') || defaults.color3,
-  color4:           attr('fc-fluid-gradient-color-4') || defaults.color4,
-  colorIntensity:   asNumber(attr('fc-fluid-gradient-color-intensity'),   defaults.colorIntensity),
-  softness:         asNumber(attr('fc-fluid-gradient-softness'),          defaults.softness),
-  dprMax:           asNumber(attr('fc-fluid-gradient-dpr-max'),           defaults.dprMax),
-  flowSpeed:        asNumber(attr('fc-fluid-gradient-flow-speed'),        defaults.flowSpeed),
-  idleSpeed:        asNumber(attr('fc-fluid-gradient-idle-speed'),        defaults.idleSpeed),
-  terrainHeight:    asNumber(attr('fc-fluid-gradient-terrain-height'),    defaults.terrainHeight),
+  brushSize:        asNumber(attr('fc-fluid-gradient-brush-size'), 18.0),
+  brushStrength:    asNumber(attr('fc-fluid-gradient-brush-strength'), 0.6),
+  distortionAmount: asNumber(attr('fc-fluid-gradient-distortion-amount'), 0.5),
+  fluidDecay:       asNumber(attr('fc-fluid-gradient-fluid-decay'), 0.95),
+  trailLength:      asNumber(attr('fc-fluid-gradient-trail-length'), 0.92),
+  color1:           attr('fc-fluid-gradient-color-1') || '#0d1321', // Deep twilight mist
+  color2:           attr('fc-fluid-gradient-color-2') || '#1d2d44', // Slate foothills
+  color3:           attr('fc-fluid-gradient-color-3') || '#3e5c76', // Cool mountain ridge
+  color4:           attr('fc-fluid-gradient-color-4') || '#e0a96d', // Warm horizon / ripple highlight
+  colorIntensity:   asNumber(attr('fc-fluid-gradient-color-intensity'), 1.1),
+  dprMax:           asNumber(attr('fc-fluid-gradient-dpr-max'), 1.5),
+  flowSpeed:        asNumber(attr('fc-fluid-gradient-flow-speed'), 0.4),
+  idleSpeed:        asNumber(attr('fc-fluid-gradient-idle-speed'), 0.5),
+  terrainHeight:    asNumber(attr('fc-fluid-gradient-terrain-height'), 1.8),
 };
 
 const hoverEnabled = asBoolean(attr('fc-fluid-gradient-hover'), true);
 
-// ============== Renderer & Cameras ==============
-const renderer = new THREE.WebGLRenderer({ antialias: true });
+// ============== Renderer & Scene ==============
+const renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' });
 renderer.outputColorSpace = THREE.SRGBColorSpace;
 renderer.toneMapping = THREE.ACESFilmicToneMapping;
+renderer.toneMappingExposure = 1.05;
 renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, config.dprMax));
 componentEl.appendChild(renderer.domElement);
 
-// Offscreen 2D fluid pass
 const fluidCamera = new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 1);
 const fluidScene = new THREE.Scene();
 
-// Main 3D landscape pass
 const scene = new THREE.Scene();
 scene.background = new THREE.Color(config.color1);
 
-const camera = new THREE.PerspectiveCamera(55, 1, 0.1, 100);
-camera.position.set(0, 3.2, 6.2);
-camera.lookAt(0, 0.4, 0);
+const camera = new THREE.PerspectiveCamera(45, 1, 0.1, 50);
+camera.position.set(0, 2.8, 6.8);
+camera.lookAt(0, 0.35, 0);
 
-function getCanvasSize() {
-  const r = componentEl.getBoundingClientRect();
-  return { width: Math.max(1, r.width), height: Math.max(1, r.height) };
-}
-
-// ============== Render Targets ==============
+// Fixed low-res fluid targets (huge performance win + smoother ripples)
+const FLUID_RES = 256;
 const rtOptions = {
   minFilter: THREE.LinearFilter,
   magFilter: THREE.LinearFilter,
@@ -326,16 +262,12 @@ const rtOptions = {
   depthBuffer: false,
   stencilBuffer: false,
 };
-const fluidTarget1 = new THREE.WebGLRenderTarget(1, 1, rtOptions);
-const fluidTarget2 = fluidTarget1.clone();
-let currentFluidTarget = fluidTarget1;
-let previousFluidTarget = fluidTarget2;
+let currentFluidTarget = new THREE.WebGLRenderTarget(FLUID_RES, FLUID_RES, rtOptions);
+let previousFluidTarget = currentFluidTarget.clone();
 
-// ============== Materials & Meshes ==============
 const fluidMaterial = new THREE.ShaderMaterial({
   uniforms: {
-    iTime: { value: 0 },
-    iResolution: { value: new THREE.Vector2(1, 1) },
+    iResolution: { value: new THREE.Vector2(FLUID_RES, FLUID_RES) },
     iMouse: { value: new THREE.Vector4(0, 0, 0, 0) },
     iFrame: { value: 0 },
     iPreviousFrame: { value: null },
@@ -343,8 +275,6 @@ const fluidMaterial = new THREE.ShaderMaterial({
     uBrushStrength: { value: config.brushStrength },
     uFluidDecay: { value: config.fluidDecay },
     uTrailLength: { value: config.trailLength },
-    uStopDecay: { value: config.stopDecay },
-    uSoftReset: { value: 0.0 },
     uFlowSpeed: { value: config.flowSpeed },
   },
   vertexShader: fluidVertexShader,
@@ -361,53 +291,42 @@ const landscapeMaterial = new THREE.ShaderMaterial({
     uColor3: { value: new THREE.Vector3(...asColorLinear(config.color3)) },
     uColor4: { value: new THREE.Vector3(...asColorLinear(config.color4)) },
     uColorIntensity: { value: config.colorIntensity },
-    uSoftness: { value: config.softness },
     uIdleSpeed: { value: config.idleSpeed },
     uTerrainHeight: { value: config.terrainHeight },
   },
   vertexShader: landscapeVertexShader,
   fragmentShader: landscapeFragmentShader,
-  side: THREE.DoubleSide,
 });
 
-// Fluid quad
 fluidScene.add(new THREE.Mesh(new THREE.PlaneGeometry(2, 2), fluidMaterial));
 
-// Subdivided 3D terrain plane
-const terrainGeometry = new THREE.PlaneGeometry(14, 14, 200, 200);
-const terrainMesh = new THREE.Mesh(terrainGeometry, landscapeMaterial);
+// 128x128 segments is plenty with smooth analytical normals
+const TERRAIN_SIZE = 16;
+const terrainMesh = new THREE.Mesh(
+  new THREE.PlaneGeometry(TERRAIN_SIZE, TERRAIN_SIZE, 128, 128),
+  landscapeMaterial
+);
 terrainMesh.rotation.x = -Math.PI / 2;
 scene.add(terrainMesh);
 
-// ============== Optional GUI ==============
-if (guiEnabled) {
-  const { default: GUI } = await import('https://cdn.jsdelivr.net/npm/lil-gui@0.19/+esm');
-  const gui = new GUI({ title: guiTitle });
-  gui.domElement.style.zIndex = '9999';
-  gui.add(config, 'terrainHeight', 0.2, 5.0).onChange(v => landscapeMaterial.uniforms.uTerrainHeight.value = v);
-  gui.add(config, 'distortionAmount', 0, 2.0).onChange(v => landscapeMaterial.uniforms.uDistortionAmount.value = v);
-  gui.add(config, 'idleSpeed', 0, 3.0).onChange(v => landscapeMaterial.uniforms.uIdleSpeed.value = v);
-  gui.add(config, 'brushSize', 1, 100).onChange(v => fluidMaterial.uniforms.uBrushSize.value = v);
-}
-
 // ============== Resize ==============
 function setRendererSize() {
-  const { width, height } = getCanvasSize();
+  const r = componentEl.getBoundingClientRect();
+  const width = Math.max(1, r.width);
+  const height = Math.max(1, r.height);
   renderer.setSize(width, height);
-
   camera.aspect = width / height;
   camera.updateProjectionMatrix();
-
-  fluidMaterial.uniforms.iResolution.value.set(width, height);
-  fluidTarget1.setSize(width, height);
-  fluidTarget2.setSize(width, height);
 }
 setRendererSize();
+window.addEventListener('resize', setRendererSize);
 
-// ============== 3D Raycasted Mouse Interaction ==============
+// ============== O(1) Mathematical Plane Raycasting ==============
 const raycaster = new THREE.Raycaster();
 const pointerNDC = new THREE.Vector2();
-let prevFluidX = 0, prevFluidY = 0, lastMoveTime = 0;
+const groundPlane = new THREE.Plane(new THREE.Vector3(0, 1, 0), 0);
+const hitPoint = new THREE.Vector3();
+let prevFX = 0, prevFY = 0, lastMoveTime = 0;
 
 if (hoverEnabled) {
   componentEl.addEventListener('pointermove', (e) => {
@@ -416,15 +335,17 @@ if (hoverEnabled) {
     pointerNDC.y = -((e.clientY - r.top) / r.height) * 2 + 1;
 
     raycaster.setFromCamera(pointerNDC, camera);
-    const hits = raycaster.intersectObject(terrainMesh);
-    if (hits.length > 0 && hits[0].uv) {
-      const { width, height } = getCanvasSize();
-      const fx = hits[0].uv.x * width;
-      const fy = hits[0].uv.y * height;
-      fluidMaterial.uniforms.iMouse.value.set(fx, fy, prevFluidX, prevFluidY);
-      prevFluidX = fx;
-      prevFluidY = fy;
-      lastMoveTime = performance.now();
+    if (raycaster.ray.intersectPlane(groundPlane, hitPoint)) {
+      const u = hitPoint.x / TERRAIN_SIZE + 0.5;
+      const v = 0.5 - hitPoint.z / TERRAIN_SIZE;
+      if (u >= 0 && u <= 1 && v >= 0 && v <= 1) {
+        const fx = u * FLUID_RES;
+        const fy = v * FLUID_RES;
+        fluidMaterial.uniforms.iMouse.value.set(fx, fy, prevFX, prevFY);
+        prevFX = fx;
+        prevFY = fy;
+        lastMoveTime = performance.now();
+      }
     }
   });
 }
@@ -433,22 +354,19 @@ if (hoverEnabled) {
 let frameCount = 0;
 function animate() {
   requestAnimationFrame(animate);
-  const time = performance.now() * 0.001;
+  const now = performance.now();
 
-  fluidMaterial.uniforms.iTime.value = time;
-  landscapeMaterial.uniforms.iTime.value = time;
+  landscapeMaterial.uniforms.iTime.value = now * 0.001;
   fluidMaterial.uniforms.iFrame.value = frameCount;
 
-  if (performance.now() - lastMoveTime > 120) {
+  if (now - lastMoveTime > 100) {
     fluidMaterial.uniforms.iMouse.value.set(0, 0, 0, 0);
   }
 
-  // Pass 1: Update fluid simulation
   fluidMaterial.uniforms.iPreviousFrame.value = previousFluidTarget.texture;
   renderer.setRenderTarget(currentFluidTarget);
   renderer.render(fluidScene, fluidCamera);
 
-  // Pass 2: Render 3D landscape using fluid texture
   landscapeMaterial.uniforms.iFluid.value = currentFluidTarget.texture;
   renderer.setRenderTarget(null);
   renderer.render(scene, camera);
@@ -456,6 +374,4 @@ function animate() {
   [currentFluidTarget, previousFluidTarget] = [previousFluidTarget, currentFluidTarget];
   frameCount++;
 }
-
-window.addEventListener('resize', setRendererSize);
 animate();
