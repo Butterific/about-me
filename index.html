@@ -1,20 +1,45 @@
 <!DOCTYPE html>
-<html lang="en">
   <head>
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta charset="UTF-8">
     <title>About Me</title>
-	  <link href="https://fonts.googleapis.com/css2?family=Knewave&display=swap" rel="stylesheet">
+    <link href="./imported/google-fonts.css" rel="stylesheet">
     <link rel="stylesheet" href="styles.css">
-    <link rel="icon" type="image/png" href="icon.png">
   </head>
-  <script type="module" src="shader.js"></script>
   <body>
-    <canvas id="background-canvas"></canvas>
-    <div class="center-box">
-      Welcome to my personal website! 
-      My name is Butterlabs, and I am passionate about <span style="color: yellow; text-shadow: 0 0 10px yellow;">web development</span> and <span style="color: yellow; text-shadow: 0 0 10px yellow;">gaming</span>. Here, you can learn more about me, my projects, and my journey. Take a look below!
-    </div>
-    <div></div>
+    <canvas id="background-canvas" aria-hidden="true"></canvas>
+    <main class="pshell">
+      <header class="intro">
+        <h1>About me</h1>
+        <p>
+          Welcome to my personal website! My name is Butterlabs, and I am passionate about
+          <span class="highlight">web development</span> and <span class="highlight">gaming</span>.
+          Here, you can learn more about me, my projects, and my journey. Take a look below!
+        </p>
+      </header>
+
+      <section class="projects" aria-labelledby="ptitle" dpc>
+        <div class="pheadings">
+          <div>
+            <p class="featurepart">things that iv worked on</p>
+            <h2 id="ptitle">Projects</h2>
+          </div>
+          <div class="ccontrols">
+            <button type="button" class="crar" data-previous aria-label="Previous project">&larr;</button>
+            <button type="button" class="crar" data-next aria-label="Next project">&rarr;</button>
+          </div>
+        </div>
+
+        <div class="pstage" data-pstage aria-live="polite">
+          <p class="pstatus" role="status">Loading projects...</p>
+        </div>
+        <div class="cfooter">
+          <div class="cdotts" data-project-dots role="group" aria-label="Choose a project"></div>
+          <p class="project-count" data-project-count>-- / --</p>
+        </div>
+      </section>
+    </main>
+    <script type="module" src="shader.js"></script>
+    <script src="index.js" defer></script>
+    <script src="pet.js" defer></script>
   </body>
 </html>
