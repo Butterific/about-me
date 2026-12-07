@@ -10,5 +10,11 @@
     "description": "Basically a study timer app which has different modes and music.",
     "tags": ["JavaScript", "HTML", "CSS"],
     "url": "https://pomodorostudy.blrc.me/"
+  }, 
+  {
+    "title": "Fish",
+    "description": "A goofy discord bot",
+    "tags": ["JavaScript", "Shell", "Python"],
+    "url": "https://fish.butterlabs.app/"
   }
 ]
