@@ -1,5 +1,114 @@
-fetch('/name')
-    .then(res => res.json())
-    .then(data => {
-      document.getElementById('name').textContent = data.name;
-    });
+const carousel = document.querySelector('[dpc]');
+const stage = carousel.querySelector('[data-pstage]');
+const dots = carousel.querySelector('[data-project-dots]');
+const count = carousel.querySelector('[data-project-count]');
+const previous_button = carousel.querySelector('[data-previous]');
+const next_button = carousel.querySelector('[data-next]');
+
+let projects = [];
+let active_index = 0;
+
+function render_project() {
+  const project = projects[active_index];
+  const slide = document.createElement('article');
+  slide.className = 'pslides';
+  slide.setAttribute('role', 'group');
+  slide.setAttribute('aria-roledescription', 'slide');
+  slide.setAttribute('aria-label', `${active_index + 1} of ${projects.length}`);
+
+  const index = document.createElement('p');
+  index.className = 'project-index';
+  index.textContent = `project #${String(active_index + 1).padStart(2, '0')}`;
+
+  const title = document.createElement('h3');
+  title.textContent = project.title;
+  slide.append(index, title);
+
+  if (project.description) {
+    const description = document.createElement('p');
+    description.className = 'project-description';
+    description.textContent = project.description;
+    slide.append(description);
+  }
+
+  if (Array.isArray(project.tags) && project.tags.length > 0) {
+    const tag_list = document.createElement('ul');
+    tag_list.className = 'project-tags';
+    for (const tag of project.tags) {
+      const item = document.createElement('li');
+      item.textContent = tag;
+      tag_list.append(item);
+    }
+    slide.append(tag_list);
+  }
+
+  if (project.url) {
+    const link = document.createElement('a');
+    link.className = 'project-link';
+    link.href = project.url;
+    link.textContent = 'View project ↗️';
+    link.setAttribute('aria-label', `View ${project.title}`);
+    slide.append(link);
+  }
+
+  stage.replaceChildren(slide);
+  count.textContent = `${String(active_index + 1).padStart(2, '0')} / ${String(projects.length).padStart(2, '0')}`;
+  previous_button.disabled = projects.length < 2;
+  next_button.disabled = projects.length < 2;
+
+  for (const [index, dot] of [...dots.children].entries()) {
+    dot.setAttribute('aria-current', String(index === active_index));
+  }
+}
+
+function move_to(index) {
+  active_index = (index + projects.length) % projects.length;
+  render_project();
+}
+
+function show_status(message) {
+  const status = document.createElement('p');
+  status.className = 'pstatus';
+  status.setAttribute('role', 'status');
+  status.textContent = message;
+  stage.replaceChildren(status);
+  count.textContent = '00 / 00';
+  previous_button.disabled = true;
+  next_button.disabled = true;
+}
+
+previous_button.addEventListener('click', () => move_to(active_index - 1));
+next_button.addEventListener('click', () => move_to(active_index + 1));
+
+carousel.addEventListener('keydown', (event) => {
+  if (event.key === 'ArrowLeft' && projects.length > 1) {
+    move_to(active_index - 1);
+  } else if (event.key === 'ArrowRight' && projects.length > 1) {
+    move_to(active_index + 1);
+  }
+});
+
+fetch('projects.json')
+  .then((response) => {
+    if (!response.ok) {
+      throw new Error('failed to load projects');
+    }
+    return response.json();
+  })
+  .then((data) => {
+
+    projects = data.filter((project) => project && typeof project.title === 'string');
+
+    dots.replaceChildren(...projects.map((project, index) => {
+      const dot = document.createElement('button');
+      dot.type = 'button';
+      dot.className = 'cdott';
+      dot.setAttribute('aria-label', `Show project ${index + 1}: ${project.title}`);
+      dot.setAttribute('aria-current', String(index === active_index));
+      dot.addEventListener('click', () => move_to(index));
+      return dot;
+    }));
+
+    render_project();
+  })
+  .catch(() => show_status('an error occured while trying to load projects'));
