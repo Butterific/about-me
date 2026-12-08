@@ -17,11 +17,21 @@ function update_projects_visibility() {
   carousel.hidden = section_is_open;
 }
 
+function close_section(section, toggle, label) {
+  section.classList.remove('is-visible');
+  section.hidden = true;
+  toggle.setAttribute('aria-expanded', 'false');
+  toggle.setAttribute('aria-label', `Show ${label}`);
+}
+
 // skills button
 skills_toggle.addEventListener('click', () => {
   const is_open = skills_section.hidden;
 
   if (is_open) {
+    if (!about_section.hidden) {
+      close_section(about_section, about_toggle, 'about');
+    }
     skills_section.hidden = false;
     requestAnimationFrame(() => skills_section.classList.add('is-visible'));
     update_projects_visibility();
@@ -43,6 +53,9 @@ about_toggle.addEventListener('click', () => {
   const is_open = about_section.hidden;
 
   if (is_open) {
+    if (!skills_section.hidden) {
+      close_section(skills_section, skills_toggle, 'skills');
+    }
     about_section.hidden = false;
     requestAnimationFrame(() => about_section.classList.add('is-visible'));
     update_projects_visibility();
