@@ -337,6 +337,14 @@ canvas {
   animation: arrive 220ms ease-out both;
 }
 
+.pslides--down {
+  animation-name: slide-down;
+}
+
+.pslides--up {
+  animation-name: slide-up;
+}
+
 .pslides > :not(.project-image) {
   position: relative;
   z-index: 2;
@@ -510,6 +518,28 @@ a:focus-visible {
   from {
     opacity: 0;
     transform: translateY(7px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes slide-down {
+  from {
+    opacity: 0;
+    transform: translateY(-18px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes slide-up {
+  from {
+    opacity: 0;
+    transform: translateY(18px);
   }
   to {
     opacity: 1;

@@ -70,10 +70,11 @@ skills_toggle.addEventListener('click', () => {
   skills_toggle.setAttribute('aria-label', is_open ? 'Hide skills' : 'Show skills');
 });
 
-function render_project() {
+function render_project(direction = 'initial') {
   const project = projects[active_index];
   const slide = document.createElement('article');
   slide.className = 'pslides';
+  slide.classList.add(`pslides--${direction}`);
   slide.setAttribute('role', 'group');
   slide.setAttribute('aria-roledescription', 'slide');
   slide.setAttribute('aria-label', `${active_index + 1} of ${projects.length}`);
@@ -163,9 +164,9 @@ function render_project() {
   }
 }
 
-function move_to(index) {
+function move_to(index, direction = 'initial') {
   active_index = (index + projects.length) % projects.length;
-  render_project();
+  render_project(direction);
 }
 
 function show_status(message) {
@@ -179,14 +180,14 @@ function show_status(message) {
   next_button.disabled = true;
 }
 
-previous_button.addEventListener('click', () => move_to(active_index - 1));
-next_button.addEventListener('click', () => move_to(active_index + 1));
+previous_button.addEventListener('click', () => move_to(active_index - 1, 'down'));
+next_button.addEventListener('click', () => move_to(active_index + 1, 'up'));
 
 carousel.addEventListener('keydown', (event) => {
   if (event.key === 'ArrowLeft' && projects.length > 1) {
-    move_to(active_index - 1);
+    move_to(active_index - 1, 'down');
   } else if (event.key === 'ArrowRight' && projects.length > 1) {
-    move_to(active_index + 1);
+    move_to(active_index + 1, 'up');
   }
 });
 
