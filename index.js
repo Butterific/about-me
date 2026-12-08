@@ -55,13 +55,29 @@ function render_project() {
     slide.append(tag_list);
   }
 
+  const project_links = document.createElement('div');
+  project_links.className = 'project-links';
+
   if (project.url) {
     const link = document.createElement('a');
     link.className = 'project-link';
     link.href = project.url;
     link.textContent = 'View project ↗️';
-    link.setAttribute('aria-label', `View ${project.title}`);
-    slide.append(link);
+    link.setAttribute('aria-label', `View ${project.title} project`);
+    project_links.append(link);
+  }
+
+  if (project.githuburl) {
+    const link = document.createElement('a');
+    link.className = 'project-link';
+    link.href = project.githuburl;
+    link.textContent = 'View on GitHub ↗️';
+    link.setAttribute('aria-label', `View ${project.title} on GitHub`);
+    project_links.append(link);
+  }
+
+  if (project_links.childElementCount > 0) {
+    slide.append(project_links);
   }
 
   stage.replaceChildren(slide);

@@ -251,6 +251,12 @@ canvas {
   list-style: none;
 }
 
+.project-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 20px;
+}
+
 .project-link {
   display: inline-flex;
   align-items: center;
