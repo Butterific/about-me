@@ -279,21 +279,46 @@ canvas {
 
 .cdotts {
   display: flex;
-  gap: 8px;
+  flex: 1 1 auto;
+  flex-wrap: nowrap;
+  gap: 6px;
+  min-width: 0;
+  max-width: calc(100% - 72px);
+  overflow-x: auto;
+  overflow-y: hidden;
+  scrollbar-color: var(--line) transparent;
+  scrollbar-width: thin;
 }
 
 .cdott {
-  width: 9px;
-  height: 9px;
+  flex: 0 0 30px;
+  min-width: 30px;
+  height: 30px;
   padding: 0;
-  border: 0;
-  border-radius: 50%;
-  background: rgba(245, 244, 237, 0.35);
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  color: var(--muted);
+  background: transparent;
+  font: inherit;
+  font-size: 11px;
+  font-variant-numeric: tabular-nums;
   cursor: pointer;
 }
 
+.cdott:hover:not([aria-current="true"]) {
+  border-color: var(--lime);
+  color: var(--ink);
+}
+
 .cdott[aria-current="true"] {
+  border-color: var(--lime);
+  color: #080b0a;
   background: var(--lime);
+  font-weight: 700;
+}
+
+.cdott:focus-visible {
+  outline-offset: 3px;
 }
 
 .project-count {

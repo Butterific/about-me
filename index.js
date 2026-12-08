@@ -116,6 +116,7 @@ fetch('projects.json')
       const dot = document.createElement('button');
       dot.type = 'button';
       dot.className = 'cdott';
+      dot.textContent = String(index + 1).padStart(2, '0');
       dot.setAttribute('aria-label', `Show project ${index + 1}: ${project.title}`);
       dot.setAttribute('aria-current', String(index === active_index));
       dot.addEventListener('click', () => move_to(index));
