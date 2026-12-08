@@ -15,6 +15,7 @@
     "title": "Terminal Crawler",
     "description": "Terminal Crawler is a dungeon style game that runs in the terminal.",
     "tags": ["Python", "HTML", "CSS", "JavaScript"],
+    "image": "assets\\projects\\project-banners\\terminal-crawler.webp",
     "url": "https://github.com/Butterific/terminal-crawler"
   },
   {
