@@ -134,7 +134,8 @@ canvas {
   animation-delay: 80ms;
 }
 
-.intro-action:first-child {
+.intro-action:first-child,
+.intro-action:nth-child(2) {
   color: var(--lime);
   text-align: center;
   font-family: Knewave, sans-serif;
