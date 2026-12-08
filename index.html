@@ -9,14 +9,7 @@
   <body>
     <canvas id="background-canvas" aria-hidden="true"></canvas>
     <main class="pshell">
-      <nav class="contact-row" aria-label="Contact links">
-        <a href="https://github.com/butterific" target="_blank" rel="noopener noreferrer">
-          GitHub <span aria-hidden="true">&nearr;</span>
-        </a>
-        <a href="mailto:contact@blrc.me" target="_blank" rel="noopener noreferrer">
-          Email <span aria-hidden="true">&nearr;</span>
-        </a>
-      </nav>
+    <!-- intro section -->
       <header class="intro">
         <h1>About me</h1>
         <p>
@@ -25,13 +18,16 @@
           Here, you can learn more about me, my projects, and my journey. Take a look below!
         </p>
       </header>
-
+      <!-- project section -->
       <section class="projects" aria-labelledby="ptitle" dpc>
         <div class="pheadings">
           <div>
+            <!-- subtitle -->
             <p class="featurepart">things that iv worked on</p>
+            <!-- title -->
             <h2 id="ptitle">Projects</h2>
           </div>
+          <!-- control buttons -->
           <div class="ccontrols">
             <button type="button" class="crar" data-previous aria-label="Previous project">
               <svg aria-hidden="true" viewBox="0 0 24 24" fill="none">
@@ -45,7 +41,7 @@
             </button>
           </div>
         </div>
-        
+        <!-- project stage -->
         <div class="pstage" data-pstage aria-live="polite">
           <p class="pstatus" role="status">Loading projects...</p>
         </div>
@@ -54,6 +50,16 @@
           <p class="project-count" data-project-count>-- / --</p>
         </div>
       </section>
+      <!-- contact links -->
+      <br>
+      <nav class="contact-row" aria-label="Contact links">
+        <a href="https://github.com/butterific" target="_blank" rel="noopener noreferrer">
+          GitHub <span aria-hidden="true">&nearr;</span>
+        </a>
+        <a href="mailto:contact@blrc.me" target="_blank" rel="noopener noreferrer">
+          Email <span aria-hidden="true">&nearr;</span>
+        </a>
+      </nav>
     </main>
     <script type="module" src="shader.js"></script>
     <script src="index.js" defer></script>
