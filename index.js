@@ -20,6 +20,17 @@ function render_project() {
   index.className = 'project-index';
   index.textContent = `project #${String(active_index + 1).padStart(2, '0')}`;
 
+  const project_meta = document.createElement('div');
+  project_meta.className = 'project-meta';
+  project_meta.append(index);
+
+  if (typeof project.status === 'string' && project.status.trim()) {
+    const status = document.createElement('span');
+    status.className = 'project-status';
+    status.textContent = project.status;
+    project_meta.append(status);
+  }
+
   if (typeof project.image === 'string' && project.image.trim()) {
     const image = document.createElement('img');
     image.className = 'project-image';
@@ -35,7 +46,7 @@ function render_project() {
 
   const title = document.createElement('h3');
   title.textContent = project.title;
-  slide.append(index, title);
+  slide.append(project_meta, title);
 
   if (project.description) {
     const description = document.createElement('p');

@@ -218,12 +218,30 @@ canvas {
   animation: image-arrive 480ms ease-out 80ms both;
 }
 
+.project-meta {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 16px;
+}
+
 .project-index {
-  margin: 0 0 16px;
+  margin: 0;
   color: var(--coral);
   font-size: 12px;
   font-weight: 700;
   letter-spacing: 0.12em;
+}
+
+.project-status {
+  padding: 4px 9px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  color: var(--lime);
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
 }
 
 .pslides h3 {
