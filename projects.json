@@ -11,20 +11,22 @@
     "description": "A small web based operating system that I made that runs on the browser.",
     "tags": ["JavaScript", "HTML", "CSS"],
     "image": "assets\\projects\\project-banners\\butteros.png",
-    "url": "https://butteros.blrc.me/"
+    "url": "https://butteros.blrc.me/",
+    "githuburl": "https://github.com/Butterific/butteros"
   },
   {
     "title": "Terminal Crawler",
     "description": "Terminal Crawler is a dungeon style game that runs in the terminal.",
     "tags": ["Python", "HTML", "CSS", "JavaScript"],
     "image": "assets\\projects\\project-banners\\terminal-crawler.png",
-    "url": "https://github.com/Butterific/terminal-crawler"
+    "githuburl": "https://github.com/Butterific/terminal-crawler"
   },
   {
     "title": "PomodoroStudy",
     "description": "Basically a study timer app which has different modes and music.",
     "tags": ["JavaScript", "HTML", "CSS"],
     "image": "assets\\projects\\project-banners\\pomodorostudy.png",
-    "url": "https://pomodorostudy.blrc.me/"
+    "url": "https://pomodorostudy.blrc.me/",
+    "githuburl": "https://github.com/Butterific/pomodorostudy"
   }
 ]
