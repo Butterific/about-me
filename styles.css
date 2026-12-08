@@ -181,6 +181,8 @@ canvas {
   background: var(--panel);
   backdrop-filter: blur(12px);
   -webkit-backdrop-filter: blur(12px);
+    -webkit-user-select: none; 
+  user-select: none;        
 }
 
 .pslides {
