@@ -156,6 +156,11 @@ canvas {
   cursor: pointer;
 }
 
+.crar svg {
+  width: 20px;
+  height: 20px;
+}
+
 .crar:hover:not(:disabled),
 .crar:focus-visible {
   border-color: var(--lime);

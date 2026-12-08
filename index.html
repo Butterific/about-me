@@ -1,5 +1,6 @@
 <!DOCTYPE html>
   <head>
+      <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta charset="UTF-8">
     <title>About Me</title>
     <link href="./imported/google-fonts.css" rel="stylesheet">
@@ -32,11 +33,19 @@
             <h2 id="ptitle">Projects</h2>
           </div>
           <div class="ccontrols">
-            <button type="button" class="crar" data-previous aria-label="Previous project">&larr;</button>
-            <button type="button" class="crar" data-next aria-label="Next project">&rarr;</button>
+            <button type="button" class="crar" data-previous aria-label="Previous project">
+              <svg aria-hidden="true" viewBox="0 0 24 24" fill="none">
+                <path d="M14.5 5 7.5 12l7 7" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+              </svg>
+            </button>
+            <button type="button" class="crar" data-next aria-label="Next project">
+              <svg aria-hidden="true" viewBox="0 0 24 24" fill="none">
+                <path d="m9.5 5 7 7-7 7" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+              </svg>
+            </button>
           </div>
         </div>
-
+        
         <div class="pstage" data-pstage aria-live="polite">
           <p class="pstatus" role="status">Loading projects...</p>
         </div>
