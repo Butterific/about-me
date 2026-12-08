@@ -20,6 +20,18 @@ function render_project() {
   index.className = 'project-index';
   index.textContent = `project #${String(active_index + 1).padStart(2, '0')}`;
 
+  if (typeof project.image === 'string' && project.image.trim()) {
+    const image = document.createElement('img');
+    image.className = 'project-image';
+    image.src = project.image;
+    image.alt = typeof project.imageAlt === 'string' && project.imageAlt.trim()
+      ? project.imageAlt
+      : `${project.title} preview`;
+    image.decoding = 'async';
+    slide.classList.add('has-image');
+    slide.append(image);
+  }
+
   const title = document.createElement('h3');
   title.textContent = project.title;
   slide.append(index, title);
