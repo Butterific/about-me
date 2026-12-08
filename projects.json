@@ -10,6 +10,7 @@
     "title": "ButterOS",
     "description": "A small web based operating system that I made that runs on the browser.",
     "tags": ["JavaScript", "HTML", "CSS"],
+    "image": "assets\\projects\\project-banners\\butteros.png",
     "url": "https://butteros.blrc.me/"
   },
   {
