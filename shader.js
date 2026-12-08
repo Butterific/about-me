@@ -10,16 +10,16 @@ const fluidVertexShader = `
   }
 `;
 
-// UV-space 4-step advection fluid sim with hardware wrapping & brush bounding cull
+// 4-step advection fluid sim with hardware wrapping & brush AABB cull
 const fluidShader = `
-  precision mediump float;
+  precision highp float;
 
+  uniform vec2 iResolution;
   uniform vec2 uTexelSize;
-  uniform vec4 iMouse; // xy = current UV, zw = prev UV (z < 0 when inactive)
+  uniform vec4 iMouse;
   uniform int iFrame;
   uniform sampler2D iPreviousFrame;
-  uniform float uBrushRadiusSq;
-  uniform float uInvBrushRadiusSq;
+  uniform float uBrushSize;
   uniform float uBrushStrength;
   uniform float uFluidDecay;
   uniform float uTrailLength;
@@ -29,13 +29,13 @@ const fluidShader = `
 
   float segDistSq(vec2 p, vec2 a, vec2 b) {
     vec2 ba = b - a;
-    float h = clamp(dot(p - a, ba) / max(dot(ba, ba), 1e-6), 0.0, 1.0);
+    float h = clamp(dot(p - a, ba) / max(dot(ba, ba), 1e-5), 0.0, 1.0);
     vec2 d = p - a - ba * h;
     return dot(d, d);
   }
 
   void main() {
-    if (iFrame < 1) {
+    if (iFrame < 2) {
       gl_FragColor = vec4(0.0);
       return;
     }
@@ -52,7 +52,7 @@ const fluidShader = `
     vec3 e  = texture2D(iPreviousFrame, uv + vec2(uTexelSize.x, 0.0)).xyz;
     vec3 w  = texture2D(iPreviousFrame, uv - vec2(uTexelSize.x, 0.0)).xyz;
 
-    // Diffuse & pressure gradient (only .xyz used)
+    // Diffuse & pressure gradient
     vec3 avg = 0.25 * (n + s + e + w);
     me = mix(me, avg, vec3(0.18, 0.18, 0.9));
     me.xy += (40.0 * uFlowSpeed) * vec2(e.z - w.z, n.z - s.z) * uTexelSize;
@@ -60,17 +60,19 @@ const fluidShader = `
     me.xy *= uFluidDecay;
     me.z  *= uTrailLength;
 
-    if (iMouse.z > 0.0) {
-      // Fast AABB reject before computing segment distance & exp()
-      vec2 lo = min(iMouse.xy, iMouse.zw) - uBrushRadiusSq;
-      vec2 hi = max(iMouse.xy, iMouse.zw) + uBrushRadiusSq;
-      if (all(greaterThanEqual(vUv, lo)) && all(lessThanEqual(vUv, hi))) {
-        float d2 = segDistSq(vUv, iMouse.xy, iMouse.zw);
-        float falloff = exp(-d2 * uInvBrushRadiusSq);
-        vec2 m = (iMouse.xy - iMouse.zw) / uTexelSize;
+    if (iMouse.z >= 0.0) {
+      vec2 U = vUv * iResolution;
+      float margin = uBrushSize * 2.5;
+      vec2 lo = min(iMouse.xy, iMouse.zw) - margin;
+      vec2 hi = max(iMouse.xy, iMouse.zw) + margin;
+
+      if (all(greaterThanEqual(U, lo)) && all(lessThanEqual(U, hi))) {
+        float d2 = segDistSq(U, iMouse.xy, iMouse.zw);
+        vec2 m = iMouse.xy - iMouse.zw;
         float l = length(m);
         if (l > 8.0) m *= 8.0 / l;
 
+        float falloff = exp(-d2 / max(uBrushSize * uBrushSize, 1.0));
         me.xy += (0.04 * uBrushStrength) * falloff * m;
         me.z  += (0.15 * uBrushStrength) * falloff;
       }
@@ -99,7 +101,6 @@ const landscapeVertexShader = `
     return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453);
   }
 
-  // Returns vec3(value, dValue/dx, dValue/dy)
   vec3 noised(vec2 p) {
     vec2 i = floor(p);
     vec2 f = fract(p);
@@ -122,13 +123,11 @@ const landscapeVertexShader = `
     );
   }
 
-  // 4-octave fBm with exact analytical gradient (replaces 5x fbm calls)
   vec3 fbmd(vec2 p) {
     float v = 0.0;
     vec2 grad = vec2(0.0);
     float a = 0.5;
 
-    // Pre-scaled rotation matrix (rot * 2.02) and its transpose
     const mat2 M  = mat2(1.616, 1.212, -1.212, 1.616);
     const mat2 MT = mat2(1.616, -1.212, 1.212, 1.616);
     mat2 T = mat2(1.0, 0.0, 0.0, 1.0);
@@ -151,13 +150,11 @@ const landscapeVertexShader = `
     vec2 p = uv * 3.8 + vec2(0.0, iTime * uIdleSpeed * 0.12) + fluid.xy * (uDistortionAmount * 0.6);
     vec3 n = fbmd(p);
 
-    // Smoothstep height + chain-rule derivative
-    float t = clamp((n.x - 0.15) * 1.369863, 0.0, 1.0); // 1.0 / (0.88 - 0.15)
+    float t = clamp((n.x - 0.15) * 1.369863, 0.0, 1.0);
     float hTerrain = t * t * (3.0 - 2.0 * t) * uTerrainHeight;
     float dhTerrain = (6.0 * t * (1.0 - t) * 1.369863) * uTerrainHeight * 3.8;
     vec2 gradUV = n.yz * dhTerrain;
 
-    // Fluid height + 4-tap texel gradient
     float hFluid = (fluid.z * 1.4 + (fluid.x + fluid.y) * 0.5) * uDistortionAmount;
     vec3 fL = texture2D(iFluid, uv - vec2(uFluidTexel.x, 0.0)).xyz;
     vec3 fR = texture2D(iFluid, uv + vec2(uFluidTexel.x, 0.0)).xyz;
@@ -173,7 +170,6 @@ const landscapeVertexShader = `
     float h = hTerrain + hFluid;
     vec3 displaced = vec3(position.xy, position.z + h);
 
-    // Plane is 16x16 world units
     vec3 localNormal = normalize(vec3(-gradUV.x, -gradUV.y, 16.0));
     vNormal = normalize(mat3(modelMatrix) * localNormal);
 
@@ -189,7 +185,7 @@ const landscapeVertexShader = `
   }
 `;
 
-// Streamlined twilight shading using vertex-interpolated fog, view dir, and elevation
+// Soft atmospheric twilight shading
 const landscapeFragmentShader = `
   precision mediump float;
 
@@ -205,7 +201,6 @@ const landscapeFragmentShader = `
   varying vec3 vNormal;
   varying vec3 vViewDir;
 
-  // Pre-normalized vec3(-0.6, 0.45, -0.65)
   const vec3 SUN_DIR = vec3(-0.605406, 0.454054, -0.655856);
 
   void main() {
@@ -296,20 +291,16 @@ const rtOptions = {
 let currentFluidTarget = new THREE.WebGLRenderTarget(FLUID_RES, FLUID_RES, rtOptions);
 let previousFluidTarget = currentFluidTarget.clone();
 
-// Precompute UV-space brush constants
-const brushRadiusUV = Math.max(config.brushSize, 1.0) / FLUID_RES;
-const brushRadiusSqUV = brushRadiusUV * brushRadiusUV;
-
 const fluidMaterial = new THREE.ShaderMaterial({
   depthTest: false,
   depthWrite: false,
   uniforms: {
+    iResolution: { value: new THREE.Vector2(FLUID_RES, FLUID_RES) },
     uTexelSize: { value: new THREE.Vector2(1 / FLUID_RES, 1 / FLUID_RES) },
     iMouse: { value: new THREE.Vector4(0, 0, -1, -1) },
     iFrame: { value: 0 },
     iPreviousFrame: { value: null },
-    uBrushRadiusSq: { value: brushRadiusSqUV },
-    uInvBrushRadiusSq: { value: 1.0 / brushRadiusSqUV },
+    uBrushSize: { value: config.brushSize },
     uBrushStrength: { value: config.brushStrength },
     uFluidDecay: { value: config.fluidDecay },
     uTrailLength: { value: config.trailLength },
@@ -352,9 +343,7 @@ function setRendererSize() {
   rect = componentEl.getBoundingClientRect();
   const width = Math.max(1, rect.width);
   const height = Math.max(1, rect.height);
-  renderer.setSize(width, height, false);
-  renderer.domElement.style.width = '100%';
-  renderer.domElement.style.height = '100%';
+  renderer.setSize(width, height);
   camera.aspect = width / height;
   camera.updateProjectionMatrix();
 }
@@ -362,13 +351,14 @@ setRendererSize();
 
 const resizeObserver = new ResizeObserver(setRendererSize);
 resizeObserver.observe(componentEl);
+window.addEventListener('resize', setRendererSize);
 
 // ============== O(1) Mathematical Plane Raycasting ==============
 const raycaster = new THREE.Raycaster();
 const pointerNDC = new THREE.Vector2();
 const groundPlane = new THREE.Plane(new THREE.Vector3(0, 1, 0), 0);
 const hitPoint = new THREE.Vector3();
-let prevU = -1, prevV = -1, lastMoveTime = -Infinity;
+let prevFX = -1, prevFY = -1, lastMoveTime = -Infinity;
 let fluidActive = true;
 
 function onPointerMove(e) {
@@ -380,13 +370,15 @@ function onPointerMove(e) {
     const u = hitPoint.x / TERRAIN_SIZE + 0.5;
     const v = 0.5 - hitPoint.z / TERRAIN_SIZE;
     if (u >= 0 && u <= 1 && v >= 0 && v <= 1) {
-      if (prevU < 0) {
-        prevU = u;
-        prevV = v;
+      const fx = u * FLUID_RES;
+      const fy = v * FLUID_RES;
+      if (prevFX < 0) {
+        prevFX = fx;
+        prevFY = fy;
       }
-      fluidMaterial.uniforms.iMouse.value.set(u, v, prevU, prevV);
-      prevU = u;
-      prevV = v;
+      fluidMaterial.uniforms.iMouse.value.set(fx, fy, prevFX, prevFY);
+      prevFX = fx;
+      prevFY = fy;
       lastMoveTime = performance.now();
       fluidActive = true;
     }
@@ -403,7 +395,6 @@ let isVisible = true;
 let isPageVisible = !document.hidden;
 let rafId = null;
 
-// Estimate frames until fluid decays below perceptual threshold (~0.002)
 const maxDecay = Math.max(config.fluidDecay, config.trailLength);
 const fluidSleepMs = maxDecay < 0.999
   ? Math.ceil(Math.log(0.002) / Math.log(maxDecay)) * (1000 / 60)
@@ -418,12 +409,12 @@ function animate(now) {
 
   if (now - lastMoveTime > 100) {
     fluidMaterial.uniforms.iMouse.value.set(0, 0, -1, -1);
-    prevU = -1;
-    prevV = -1;
+    prevFX = -1;
+    prevFY = -1;
   }
 
-  // Run fluid pass only while ripples are active (or on frame 0 clear)
-  if (fluidActive || frameCount === 0) {
+  // Clear both ping-pong buffers on frames 0–1, then sleep once ripples decay
+  if (fluidActive || frameCount < 2) {
     fluidMaterial.uniforms.iFrame.value = frameCount;
     fluidMaterial.uniforms.iPreviousFrame.value = previousFluidTarget.texture;
 
@@ -435,7 +426,7 @@ function animate(now) {
     [currentFluidTarget, previousFluidTarget] = [previousFluidTarget, currentFluidTarget];
     frameCount++;
 
-    if (now - lastMoveTime > fluidSleepMs) {
+    if (frameCount >= 2 && now - lastMoveTime > fluidSleepMs) {
       fluidActive = false;
     }
   }
@@ -466,12 +457,12 @@ document.addEventListener('visibilitychange', onVisibilityChange);
 
 startLoop();
 
-// Optional cleanup helper for SPA / component unmounts
 export function destroyFluidGradient() {
   if (rafId !== null) cancelAnimationFrame(rafId);
   resizeObserver.disconnect();
   intersectionObserver.disconnect();
   document.removeEventListener('visibilitychange', onVisibilityChange);
+  window.removeEventListener('resize', setRendererSize);
   componentEl.removeEventListener('pointermove', onPointerMove);
   currentFluidTarget.dispose();
   previousFluidTarget.dispose();
