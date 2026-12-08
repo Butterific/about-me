@@ -2,6 +2,7 @@
   {
     "title": "Fish",
     "description": "A goofy discord bot",
+    "status": "Active",
     "tags": ["JavaScript", "Shell", "Python", "TypeScript"],
     "image": "assets\\projects\\project-banners\\fish.gif",
     "url": "https://fish.butterlabs.app/"
@@ -9,6 +10,7 @@
   {
     "title": "ButterOS",
     "description": "A small web based operating system that I made that runs on the browser.",
+    "status": "Complete",
     "tags": ["JavaScript", "HTML", "CSS"],
     "image": "assets\\projects\\project-banners\\butteros.png",
     "url": "https://butteros.blrc.me/",
@@ -17,6 +19,7 @@
   {
     "title": "Terminal Crawler",
     "description": "Terminal Crawler is a dungeon style game that runs in the terminal.",
+    "status": "Complete",
     "tags": ["Python", "HTML", "CSS", "JavaScript"],
     "image": "assets\\projects\\project-banners\\terminal-crawler.png",
     "githuburl": "https://github.com/Butterific/terminal-crawler"
@@ -24,6 +27,7 @@
   {
     "title": "PomodoroStudy",
     "description": "Basically a study timer app which has different modes and music.",
+    "status": "Complete",
     "tags": ["JavaScript", "HTML", "CSS"],
     "image": "assets\\projects\\project-banners\\pomodorostudy.png",
     "url": "https://pomodorostudy.blrc.me/",
