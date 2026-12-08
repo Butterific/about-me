@@ -15,13 +15,14 @@
     "title": "Terminal Crawler",
     "description": "Terminal Crawler is a dungeon style game that runs in the terminal.",
     "tags": ["Python", "HTML", "CSS", "JavaScript"],
-    "image": "assets\\projects\\project-banners\\terminal-crawler.webp",
+    "image": "assets\\projects\\project-banners\\terminal-crawler.png",
     "url": "https://github.com/Butterific/terminal-crawler"
   },
   {
     "title": "PomodoroStudy",
     "description": "Basically a study timer app which has different modes and music.",
     "tags": ["JavaScript", "HTML", "CSS"],
+    "image": "assets\\projects\\project-banners\\pomodorostudy.png",
     "url": "https://pomodorostudy.blrc.me/"
   }
 ]
