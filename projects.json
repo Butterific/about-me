@@ -3,6 +3,7 @@
     "title": "Fish",
     "description": "A goofy discord bot",
     "tags": ["JavaScript", "Shell", "Python", "TypeScript"],
+    "image": "assets\\projects\\project-banners\\fish.gif",
     "url": "https://fish.butterlabs.app/"
   },
   {
