@@ -24,6 +24,7 @@ function render_project() {
     const image = document.createElement('img');
     image.className = 'project-image';
     image.src = project.image;
+    image.draggable = false;
     image.alt = typeof project.imageAlt === 'string' && project.imageAlt.trim()
       ? project.imageAlt
       : `${project.title} preview`;
