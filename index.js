@@ -4,9 +4,30 @@ const dots = carousel.querySelector('[data-project-dots]');
 const count = carousel.querySelector('[data-project-count]');
 const previous_button = carousel.querySelector('[data-previous]');
 const next_button = carousel.querySelector('[data-next]');
+const skills_toggle = document.querySelector('[data-skills-toggle]');
+const skills_section = document.querySelector('#skills-section');
 
 let projects = [];
 let active_index = 0;
+
+skills_toggle.addEventListener('click', () => {
+  const is_open = skills_section.hidden;
+
+  if (is_open) {
+    skills_section.hidden = false;
+    requestAnimationFrame(() => skills_section.classList.add('is-visible'));
+  } else {
+    skills_section.classList.remove('is-visible');
+    skills_section.addEventListener('transitionend', () => {
+      if (!skills_section.classList.contains('is-visible')) {
+        skills_section.hidden = true;
+      }
+    }, { once: true });
+  }
+
+  skills_toggle.setAttribute('aria-expanded', String(is_open));
+  skills_toggle.setAttribute('aria-label', is_open ? 'Hide skills' : 'Show skills');
+});
 
 function render_project() {
   const project = projects[active_index];

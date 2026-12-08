@@ -18,10 +18,29 @@
         </p>
       </header>
       <br>
-      <div class="intro-actions" aria-label="Placeholder actions">
-        <button type="button" class="intro-action" aria-label="Blank action one">About Me</button>
-        <button type="button" class="intro-action" aria-label="Blank action two">Skills</button>
+      <div class="intro-actions" aria-label="Page sections">
+        <button type="button" class="intro-action" aria-label="About me">About Me</button>
+        <button type="button" class="intro-action" aria-label="Show skills" aria-controls="skills-section" aria-expanded="false" data-skills-toggle>Skills</button>
       </div>
+      <!-- skills section -->
+      <section class="skills-section" id="skills-section" aria-labelledby="skills-title" hidden>
+        <p class="featurepart">What I Use</p>
+        <h2 id="skills-title">Skills</h2>
+        <div class="skills-grid">
+          <article class="skill-card">
+            <h3>Frontend</h3>
+            <p>HTML, CSS, JavaScript, and responsive interface design.</p>
+          </article>
+          <article class="skill-card">
+            <h3>Backend</h3>
+            <p>Node.js, APIs, data handling, and practical server development.</p>
+          </article>
+          <article class="skill-card">
+            <h3>Tools</h3>
+            <p>Git, VS Code, deployment workflows, and creative problem solving.</p>
+          </article>
+        </div>
+      </section>
       <!-- project section -->
       <section class="projects" aria-labelledby="ptitle" dpc>
         <div class="pheadings">
