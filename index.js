@@ -147,6 +147,8 @@ function render_project(direction = 'initial') {
     const link = document.createElement('a');
     link.className = 'project-link';
     link.href = project.url;
+    link.target = '_blank';
+    link.rel = 'noopener noreferrer';
     link.textContent = 'View project ↗️';
     link.setAttribute('aria-label', `View ${project.title} project`);
     project_links.append(link);
@@ -156,6 +158,8 @@ function render_project(direction = 'initial') {
     const link = document.createElement('a');
     link.className = 'project-link';
     link.href = project.githuburl;
+    link.target = '_blank';
+    link.rel = 'noopener noreferrer';
     link.textContent = 'View on GitHub ↗️';
     link.setAttribute('aria-label', `View ${project.title} on GitHub`);
     project_links.append(link);
