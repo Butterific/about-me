@@ -89,7 +89,7 @@ canvas {
 }
 
 .intro h1,
-.projects h2,
+.works h2,
 .pslides h3 {
   font-family: Knewave, sans-serif;
   font-weight: 400;
@@ -258,7 +258,7 @@ canvas {
   font-weight: 700;
 }
 
-.projects {
+.works {
   width: min(720px, 100%);
   margin: 0 auto;
 }
@@ -278,7 +278,7 @@ canvas {
   margin-bottom: 5px;
 }
 
-.projects h2 {
+.works h2 {
   margin: 0;
   font-size: 30px;
 }
@@ -289,7 +289,7 @@ canvas {
   gap: 8px;
 }
 
-.project-picker-toggle {
+.work-picker-toggle {
   min-height: 42px;
   padding: 0 12px;
   border: 1px solid var(--line);
@@ -300,13 +300,13 @@ canvas {
   cursor: pointer;
 }
 
-.project-picker-toggle:hover:not(:disabled),
-.project-picker-toggle:focus-visible {
+.work-picker-toggle:hover:not(:disabled),
+.work-picker-toggle:focus-visible {
   border-color: var(--lime);
   color: var(--lime);
 }
 
-.project-picker-toggle:disabled {
+.work-picker-toggle:disabled {
   opacity: 0.5;
   cursor: default;
 }
@@ -372,7 +372,7 @@ canvas {
   animation-name: slide-up;
 }
 
-.pslides > :not(.project-image) {
+.pslides > :not(.work-image) {
   position: relative;
   z-index: 2;
 }
@@ -386,7 +386,7 @@ canvas {
   pointer-events: none;
 }
 
-.project-image {
+.work-image {
   position: absolute;
   top: -30px;
   right: -30px;
@@ -399,7 +399,7 @@ canvas {
   animation: image-arrive 480ms ease-out 80ms both;
 }
 
-.project-meta {
+.work-meta {
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -407,7 +407,7 @@ canvas {
   margin-bottom: 8px;
 }
 
-.project-index {
+.work-index {
   margin: 0;
   color: var(--coral);
   font-size: 12px;
@@ -415,7 +415,7 @@ canvas {
   letter-spacing: 0.12em;
 }
 
-.project-status {
+.work-status {
   padding: 4px 9px;
   border: 1px solid var(--line);
   border-radius: 999px;
@@ -432,7 +432,7 @@ canvas {
   font-size: 28px;
 }
 
-.project-description {
+.work-description {
   max-width: 62ch;
   margin: 0;
   color: #d7dcd5;
@@ -440,7 +440,7 @@ canvas {
   line-height: 1.65;
 }
 
-.project-tags {
+.work-tags {
   display: flex;
   flex-wrap: wrap;
   gap: 8px 18px;
@@ -452,13 +452,13 @@ canvas {
   list-style: none;
 }
 
-.project-links {
+.work-links {
   display: flex;
   flex-wrap: wrap;
   gap: 0 20px;
 }
 
-.project-link {
+.work-link {
   display: inline-flex;
   align-items: center;
   gap: 8px;
@@ -470,8 +470,8 @@ canvas {
   text-underline-offset: 5px;
 }
 
-.project-link:hover,
-.project-link:focus-visible {
+.work-link:hover,
+.work-link:focus-visible {
   color: var(--lime);
 }
 
@@ -481,13 +481,13 @@ canvas {
   line-height: 1.5;
 }
 
-.project-selector-panel {
+.work-selector-panel {
   position: relative;
   height: 100%;
   min-height: 0;
 }
 
-.project-selector-panel.has-more::after {
+.work-selector-panel.has-more::after {
   position: absolute;
   right: 0;
   bottom: 0;
@@ -498,7 +498,7 @@ canvas {
   pointer-events: none;
 }
 
-.project-selector {
+.work-selector {
   display: grid;
   height: 100%;
   min-height: 0;
@@ -509,15 +509,15 @@ canvas {
   scrollbar-width: none;
 }
 
-.project-selector-panel.has-more .project-selector {
+.work-selector-panel.has-more .work-selector {
   padding-bottom: 32px;
 }
 
-.project-selector::-webkit-scrollbar {
+.work-selector::-webkit-scrollbar {
   display: none;
 }
 
-.project-selector-hint {
+.work-selector-hint {
   position: absolute;
   right: 6px;
   bottom: 4px;
@@ -533,11 +533,11 @@ canvas {
   pointer-events: none;
 }
 
-.project-selector-hint[hidden] {
+.work-selector-hint[hidden] {
   display: none;
 }
 
-.project-option {
+.work-option {
   position: relative;
   display: flex;
   min-height: 88px;
@@ -553,14 +553,14 @@ canvas {
   cursor: pointer;
 }
 
-.project-option::after {
+.work-option::after {
   position: absolute;
   inset: 0;
   background: linear-gradient(0deg, rgba(8, 11, 10, 0.95), rgba(8, 11, 10, 0.15));
   content: "";
 }
 
-.project-option img {
+.work-option img {
   position: absolute;
   inset: 0;
   width: 100%;
@@ -569,34 +569,34 @@ canvas {
   opacity: 0.65;
 }
 
-.project-option-details {
+.work-option-details {
   position: relative;
   z-index: 1;
   display: grid;
   gap: 3px;
 }
 
-.project-option-number {
+.work-option-number {
   color: var(--coral);
   font-size: 10px;
   font-weight: 700;
   letter-spacing: 0.1em;
 }
 
-.project-option-title {
+.work-option-title {
   font-size: 13px;
   font-weight: 700;
 }
 
-.project-option-selected {
+.work-option-selected {
   color: var(--lime);
   font-size: 10px;
   font-weight: 700;
 }
 
-.project-option:hover,
-.project-option:focus-visible,
-.project-option[aria-current="true"] {
+.work-option:hover,
+.work-option:focus-visible,
+.work-option[aria-current="true"] {
   border-color: var(--lime);
 }
 
@@ -649,7 +649,7 @@ canvas {
   outline-offset: 3px;
 }
 
-.project-count {
+.work-count {
   margin: 0;
   color: var(--muted);
   font-size: 12px;
