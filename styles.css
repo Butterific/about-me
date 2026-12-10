@@ -222,7 +222,16 @@ canvas {
   transform: translateY(-8px);
   transition: opacity 220ms ease, transform 220ms ease;
 }
+.intro-actions {
+  display: flex;
+  width: 100%;
+  max-width: min(720px, 100%);
+}
 
+.intro-action {
+  flex: 1;
+  width: 100%;
+}
 .about-section.is-visible {
   opacity: 1;
   transform: translateY(0);
