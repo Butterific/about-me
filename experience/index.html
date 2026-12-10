@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+  <head>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta charset="UTF-8">
+    <title>butterlabs</title>
+    <link rel="icon" href="./icon.png" type="image/x-icon">
+    <link href="./imported/google-fonts.css" rel="stylesheet">
+    <link rel="stylesheet" href="styles.css">
+  </head>
+  <body>
+    <canvas id="background-canvas" aria-hidden="true"></canvas>
+    <main class="pshell">
+    <!-- intro section -->
+      <header class="intro">
+        <h1>Welcome</h1>
+        <p>
+          Welcome to my <span class="highlight">personal website/portfolio!</span> This site is mostly where I publish my projects
+          and other important info, Feel free to explore and check out my work. You can also reach me through the contact links below.
+        </p>
+      </header>
+      <br>
+      <div class="intro-actions" aria-label="Page sections">
+        <button type="button" class="intro-action" aria-label="About me" aria-controls="about-section" aria-expanded="false" data-about-toggle>About Me</button>
+        <button type="button" class="intro-action" aria-label="Show skills" aria-controls="skills-section" aria-expanded="false" data-skills-toggle>Skills</button>
+      </div>
+      <!-- skills section -->
+      <section class="skills-section" id="skills-section" aria-labelledby="skills-title" hidden>
+        <p class="featurepart">What I Use</p>
+        <h2 id="skills-title">Skills</h2>
+        <div class="skills-grid">
+          <article class="skill-card">
+            <h3>Frontend</h3>
+            <p>Javascript, HTML, CSS - Mainly UI/UX design</p>
+          </article>
+          <article class="skill-card">
+            <h3>Backend</h3>
+            <p>Python, Java, Javascript - I mainly use it for AI/Ml and other server related projects.</p>
+          </article>
+          <article class="skill-card">
+            <h3>Tools</h3>
+            <p>Git, VS Code, The suite of Cloudflare products, and many more - Mainly for deploying or other things.</p>
+          </article>
+        </div>
+      </section>
+      <section class="about-section" id="about-section" aria-labelledby="about-title" hidden>
+        <p class="featurepart">A little bit about me</p>
+        <h2 id="about-title">About Me</h2>
+        <p>
+          Im currently a <span class="highlight">High School student</span>, I have been programming for a few years. 
+          I have a passion for programming and technology!! Some <span class="highlight">interests</span> of mine include
+          game development, discord bots, useful web apps, and ui design. Besides programming, Some of my <span class="highlight">hobbies</span> include 
+          I enjoy playing video games, listening to music, watching movies, and <span class="highlight">hanging out with friends</span>. 
+        </p>
+      </section>
+      <!-- project section -->
+      <section class="projects" aria-labelledby="ptitle" dpc>
+        <div class="pheadings">
+          <div>
+            <!-- subtitle -->
+            <p class="featurepart">Previous Work</p>
+            <!-- title -->
+            <h2 id="ptitle">Projects</h2>
+          </div>
+          <!-- control buttons -->
+          <div class="ccontrols">
+            <button type="button" class="project-picker-toggle" data-project-picker-toggle aria-controls="project-picker" aria-expanded="false" disabled>Choose</button>
+            <button type="button" class="crar" data-previous aria-label="Previous project">
+              <svg aria-hidden="true" viewBox="0 0 24 24" fill="none">
+                <path d="M14.5 5 7.5 12l7 7" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+              </svg>
+            </button>
+            <button type="button" class="crar" data-next aria-label="Next project">
+              <svg aria-hidden="true" viewBox="0 0 24 24" fill="none">
+                <path d="m9.5 5 7 7-7 7" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+              </svg>
+            </button>
+          </div>
+        </div>
+        <!-- project stage -->
+        <div class="pstage" data-pstage aria-live="polite">
+          <p class="pstatus" role="status">Loading projects...</p>
+        </div>
+        <div class="cfooter">
+          <div class="cdotts" data-project-dots role="group" aria-label="Choose a project"></div>
+          <p class="project-count" data-project-count>-- / --</p>
+        </div>
+      </section>
+      <!-- contact links -->
+      <br>
+      <nav class="contact-row" id="contact-row"aria-label="Contact links">
+        <a href="https://github.com/butterific" target="_blank" rel="noopener noreferrer">
+          GitHub <span aria-hidden="true">&nearr;</span>
+        </a>
+        <a href="mailto:contact@blrc.me" target="_blank" rel="noopener noreferrer">
+          Email <span aria-hidden="true">&nearr;</span>
+        </a>
+      </nav>
+    </main>
+    <script type="module" src="shader.js"></script>
+    <script src="index.js" defer></script>
+    <script src="pet.js" defer></script>
+  </body>
+</html>
