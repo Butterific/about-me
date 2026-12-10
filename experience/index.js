@@ -27,53 +27,53 @@ function close_section(section, toggle, label) {
 }
 
 // skills button
-skills_toggle.addEventListener('click', () => {
-  const is_open = skills_section.hidden;
+// skills_toggle.addEventListener('click', () => {
+//   const is_open = skills_section.hidden;
 
-  if (is_open) {
-    if (!about_section.hidden) {
-      close_section(about_section, about_toggle, 'about');
-    }
-    skills_section.hidden = false;
-    requestAnimationFrame(() => skills_section.classList.add('is-visible'));
-    update_projects_visibility();
-  } else {
-    skills_section.classList.remove('is-visible');
-    skills_section.addEventListener('transitionend', () => {
-      if (!skills_section.classList.contains('is-visible')) {
-        skills_section.hidden = true;
-        update_projects_visibility();
-      }
-    }, { once: true });
-  }
+//   if (is_open) {
+//     if (!about_section.hidden) {
+//       close_section(about_section, about_toggle, 'about');
+//     }
+//     skills_section.hidden = false;
+//     requestAnimationFrame(() => skills_section.classList.add('is-visible'));
+//     update_projects_visibility();
+//   } else {
+//     skills_section.classList.remove('is-visible');
+//     skills_section.addEventListener('transitionend', () => {
+//       if (!skills_section.classList.contains('is-visible')) {
+//         skills_section.hidden = true;
+//         update_projects_visibility();
+//       }
+//     }, { once: true });
+//   }
 
-  skills_toggle.setAttribute('aria-expanded', String(is_open));
-  skills_toggle.setAttribute('aria-label', is_open ? 'Hide skills' : 'Show skills');
-});
+//   skills_toggle.setAttribute('aria-expanded', String(is_open));
+//   skills_toggle.setAttribute('aria-label', is_open ? 'Hide skills' : 'Show skills');
+// });
 // about section
-about_toggle.addEventListener('click', () => {
-  const is_open = about_section.hidden;
+// about_toggle.addEventListener('click', () => {
+//   const is_open = about_section.hidden;
 
-  if (is_open) {
-    if (!skills_section.hidden) {
-      close_section(skills_section, skills_toggle, 'skills');
-    }
-    about_section.hidden = false;
-    requestAnimationFrame(() => about_section.classList.add('is-visible'));
-    update_projects_visibility();
-  } else {
-    about_section.classList.remove('is-visible');
-    about_section.addEventListener('transitionend', () => {
-      if (!about_section.classList.contains('is-visible')) {
-        about_section.hidden = true;
-        update_projects_visibility();
-      }
-    }, { once: true });
-  }
+//   if (is_open) {
+//     if (!skills_section.hidden) {
+//       close_section(skills_section, skills_toggle, 'skills');
+//     }
+//     about_section.hidden = false;
+//     requestAnimationFrame(() => about_section.classList.add('is-visible'));
+//     update_projects_visibility();
+//   } else {
+//     about_section.classList.remove('is-visible');
+//     about_section.addEventListener('transitionend', () => {
+//       if (!about_section.classList.contains('is-visible')) {
+//         about_section.hidden = true;
+//         update_projects_visibility();
+//       }
+//     }, { once: true });
+//   }
 
-  about_toggle.setAttribute('aria-expanded', String(is_open));
-  about_toggle.setAttribute('aria-label', is_open ? 'Hide about' : 'Show about');
-});
+//   about_toggle.setAttribute('aria-expanded', String(is_open));
+//   about_toggle.setAttribute('aria-label', is_open ? 'Hide about' : 'Show about');
+// });
 
 function render_project(direction = 'initial') {
   selector_is_open = false;
@@ -288,7 +288,7 @@ carousel.addEventListener('keydown', (event) => {
   }
 });
 
-fetch('projects.json')
+fetch('work.json')
   .then((response) => {
     if (!response.ok) {
       throw new Error('failed to load projects');
