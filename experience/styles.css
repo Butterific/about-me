@@ -674,3 +674,15 @@ a:focus-visible {
   width: 0;
   height: 0;
 }
+.commitpart {
+  margin: 0 0 12px;
+  color: var(--muted);
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+}
+.commitpart a,
+.commitpart a:link {
+  color: var(--lime-dark);
+  text-decoration: none;
+}
