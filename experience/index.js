@@ -76,7 +76,9 @@ function render_work(direction = 'initial') {
 
   if (typeof work.status === 'string' && work.status.trim()) {
     const status = document.createElement('span');
-    status.className = 'work-status';
+    status.className = work.status.trim().toLowerCase() === 'past'
+      ? 'work-status work-status--past'
+      : 'work-status';
     status.textContent = work.status;
     work_meta.append(status);
   }
