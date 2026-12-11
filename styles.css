@@ -1,6 +1,6 @@
 ::selection {
   background-color: #c6f36b7e;
-  color: #fffcfb;            
+  color: #fffcfb;
 }
 
 :root {
@@ -108,38 +108,37 @@ canvas {
   line-height: 1.7;
 }
 
+/* intro buttons */
 .intro-actions {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
+  display: flex;
   gap: 10px;
   width: min(720px, 100%);
   margin: -30px auto 54px;
 }
 
+/* a duplicated .intro-actions sits 10px under the previous one */
+.intro-actions + .intro-actions {
+  margin-top: -44px;
+}
+
 .intro-action {
+  flex: 1;
+  width: 100%;
   min-height: 48px;
   padding: 12px 18px;
   border: 1px solid var(--lime);
   border-radius: 8px;
-  color: var(--ink);
+  color: var(--lime);
   background: rgba(8, 11, 10, 0.7);
-  font: 700 14px/1.2 "Space Grotesk", sans-serif;
-  text-align: left;
+  font: 400 14px/1.2 Knewave, sans-serif;
+  text-align: center;
   cursor: pointer;
   transition: transform 180ms ease, box-shadow 180ms ease, background-color 180ms ease;
   animation: intro-action-enter 480ms ease-out both;
 }
 
-.intro-action:nth-child(2) {
+.intro-action + .intro-action {
   animation-delay: 80ms;
-}
-
-.intro-action:first-child,
-.intro-action:nth-child(2) {
-  color: var(--lime);
-  text-align: center;
-  font-family: Knewave, sans-serif;
-  font-weight: 400;
 }
 
 .intro-action:hover,
@@ -155,6 +154,7 @@ canvas {
   border-color: var(--lime);
   background: rgba(197, 243, 107, 0.12);
 }
+
 /* skills section */
 .skills-section {
   width: min(720px, 100%);
@@ -208,6 +208,7 @@ canvas {
   font-size: 14px;
   line-height: 1.5;
 }
+
 /* about me section */
 .about-section {
   width: min(720px, 100%);
@@ -222,16 +223,7 @@ canvas {
   transform: translateY(-8px);
   transition: opacity 220ms ease, transform 220ms ease;
 }
-.intro-actions {
-  display: flex;
-  width: 100%;
-  max-width: min(720px, 100%);
-}
 
-.intro-action {
-  flex: 1;
-  width: 100%;
-}
 .about-section.is-visible {
   opacity: 1;
   transform: translateY(0);
@@ -260,7 +252,6 @@ canvas {
     transform: translateY(0);
   }
 }
-
 
 .highlight {
   color: var(--coral);
@@ -363,8 +354,8 @@ canvas {
   background: var(--panel);
   backdrop-filter: blur(12px);
   -webkit-backdrop-filter: blur(12px);
-    -webkit-user-select: none; 
-  user-select: none;        
+  -webkit-user-select: none;
+  user-select: none;
 }
 
 .pslides {
@@ -737,6 +728,10 @@ a:focus-visible {
 
   .intro-actions {
     gap: 8px;
+  }
+
+  .intro-actions + .intro-actions {
+    margin-top: -46px;
   }
 
   .intro-action {
