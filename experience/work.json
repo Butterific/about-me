@@ -1,10 +1,10 @@
 [
   {
-    "title": "Fish",
-    "description": "A goofy discord bot",
-    "status": "Active",
-    "tags": ["JavaScript", "Shell", "Python", "TypeScript"],
-    "image": "assets\\projects\\project-banners\\fish.gif",
+    "title": "Find the Cheeses",
+    "description": "A roblox FTGAME about finding 300+ cheeses in a open world ",
+    "status": "Past",
+    "tags": ["Developer", "Web Designer", "Tester", "Head Admin"],
+    "image": "assets\\ftc.png",
     "url": "https://fish.butterlabs.app/"
   },
   {
