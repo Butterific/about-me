@@ -365,7 +365,7 @@ const config = {
   color1:           attr('fc-fluid-gradient-color-1') || '#0d1321',
   color2:           attr('fc-fluid-gradient-color-2') || '#1d2d44',
   color3:           attr('fc-fluid-gradient-color-3') || '#3e5c76',
-  color4:           attr('fc-fluid-gradient-color-4') || '#e0a96d',
+  color4:           attr('fc-fluid-gradient-color-4') || '#3df9ff',
   colorIntensity:   asNumber(attr('fc-fluid-gradient-color-intensity'), 1.1),
   dprMax:           asNumber(attr('fc-fluid-gradient-dpr-max'), isMobile ? 1.25 : 1.5),
   flowSpeed:        asNumber(attr('fc-fluid-gradient-flow-speed'), 0.4),
