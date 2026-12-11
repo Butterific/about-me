@@ -1,5 +1,5 @@
 {
-  "$schema": "https://vercel.sh",
+  "$schema": "https://openapi.vercel.sh/vercel.json",
   "buildCommand": "SHORT=$(printf '%.7s' \"${CF_PAGES_COMMIT_SHA:-$VERCEL_GIT_COMMIT_SHA}\"); find . -name '*.html' -exec sed -i \"s/__COMMIT_HASH__/${SHORT:-local}/g\" {} +",
   "outputDirectory": ".",
   "routes": [
