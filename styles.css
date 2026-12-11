@@ -10,7 +10,7 @@
   --panel: rgba(13, 18, 17, 0.78);
   --line: rgba(245, 244, 237, 0.2);
   --lime: #c5f36b;
-  --lime-dark: #a0d94f;
+  --lime-dark: #9fd94f83;
   --coral: #ff886d;
 }
 
@@ -274,7 +274,7 @@ canvas {
   margin-bottom: 18px;
 }
 
-.pheadings .featurepart {
+.pheadings .featurepart .commitpart {
   margin-bottom: 5px;
 }
 
@@ -783,4 +783,16 @@ a:focus-visible {
   display: none;
   width: 0;
   height: 0;
+}
+.commitpart {
+  margin: 0 0 12px;
+  color: var(--muted);
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+}
+.commitpart a,
+.commitpart a:link {
+  color: var(--lime-dark);
+  text-decoration: none;
 }
