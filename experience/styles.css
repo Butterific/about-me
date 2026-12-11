@@ -311,6 +311,11 @@ canvas {
   letter-spacing: 0.04em;
 }
 
+.work-status--past {
+  border-color: rgba(182, 187, 182, 0.45);
+  color: var(--muted);
+}
+
 .pslides h3 {
   position: relative;
   top: -8px;
