@@ -43,7 +43,7 @@ canvas {
   flex-direction: column;
   justify-content: center;
   margin: 0 auto;
-  padding: 64px 0;
+  padding: 60px 0;
 }
 
 .contact-row {
@@ -51,7 +51,7 @@ canvas {
   align-items: center;
   gap: 18px;
   width: min(720px, 100%);
-  margin: 0 auto 34px;
+  margin: 0 auto 30px;
   font-size: 13px;
 }
 
@@ -75,7 +75,7 @@ canvas {
 
 .intro {
   max-width: 720px;
-  margin: 0 auto 54px;
+  margin: 0 auto 50px;
   padding-left: 22px;
   border-left: 3px solid var(--lime);
 }
@@ -113,7 +113,7 @@ canvas {
   display: flex;
   gap: 10px;
   width: min(720px, 100%);
-  margin: -30px auto 54px;
+  margin: -30px auto 50px;
 }
 
 /* a duplicated .intro-actions sits 10px under the previous one */
