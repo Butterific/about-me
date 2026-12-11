@@ -246,7 +246,7 @@ canvas {
 
 .pslides {
   position: relative;
-  min-height: 196px;
+  min-height: 100%;
   animation: arrive 220ms ease-out both;
 }
 
