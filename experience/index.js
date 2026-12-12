@@ -130,10 +130,10 @@ function render_work(direction = 'initial') {
 
   const links = el('div', 'work-links');
   if (work.url) {
-    links.append(make_link('View work', work.url, `View ${work.title} work`));
+    links.append(make_link('View work ↗️', work.url, `View ${work.title} work ↗️`));
   }
   if (work.githuburl) {
-    links.append(make_link('GitHub', work.githuburl, `View ${work.title} on GitHub`));
+    links.append(make_link('GitHub ↗️', work.githuburl, `View ${work.title} on GitHub ↗️`));
   }
   if (links.childElementCount > 0) {
     body.append(links);
