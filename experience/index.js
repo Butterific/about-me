@@ -4,11 +4,6 @@ const dots = carousel.querySelector('[data-work-dots]');
 const count = carousel.querySelector('[data-work-count]');
 const previous_button = carousel.querySelector('[data-previous]');
 const next_button = carousel.querySelector('[data-next]');
-const picker_toggle = carousel.querySelector('[data-work-picker-toggle]');
-const skills_toggle = document.querySelector('[data-skills-toggle]');
-const skills_section = document.querySelector('#skills-section');
-const about_toggle = document.querySelector('[data-about-toggle]');
-const about_section = document.querySelector('#about-section');
 
 let works = [];
 let active_index = 0;
@@ -26,30 +21,6 @@ function close_section(section, toggle, label) {
   toggle.setAttribute('aria-label', `Show ${label}`);
 }
 
-// skills button
-// skills_toggle.addEventListener('click', () => {
-//   const is_open = skills_section.hidden;
-
-//   if (is_open) {
-//     if (!about_section.hidden) {
-//       close_section(about_section, about_toggle, 'about');
-//     }
-//     skills_section.hidden = false;
-//     requestAnimationFrame(() => skills_section.classList.add('is-visible'));
-//     update_works_visibility();
-//   } else {
-//     skills_section.classList.remove('is-visible');
-//     skills_section.addEventListener('transitionend', () => {
-//       if (!skills_section.classList.contains('is-visible')) {
-//         skills_section.hidden = true;
-//         update_works_visibility();
-//       }
-//     }, { once: true });
-//   }
-
-//   skills_toggle.setAttribute('aria-expanded', String(is_open));
-//   skills_toggle.setAttribute('aria-label', is_open ? 'Hide skills' : 'Show skills');
-// });
 
 function render_work(direction = 'initial') {
   selector_is_open = false;
