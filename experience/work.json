@@ -24,20 +24,19 @@
     "url": "https://www.roblox.com/games/125664307137905/DEADSHOT"
   },
   {
-    "title": "Terminal Crawler",
-    "description": "Terminal Crawler is a dungeon style game that runs in the terminal.",
-    "status": "Complete",
-    "tags": ["Python", "HTML", "CSS", "JavaScript"],
-    "image": "assets\\projects\\project-banners\\terminal-crawler.png",
-    "githuburl": "https://github.com/Butterific/terminal-crawler"
+    "title": "placeholder",
+    "description": "placeholder",
+    "status": "placeholder",
+    "tags": ["placeholder", "placeholder", "placeholder", "placeholder"],
+    "image": "assets\\placeholder.png",
+    "githuburl": "placeholder"
   },
   {
-    "title": "PomodoroStudy",
-    "description": "Basically a study timer app which has different modes and music.",
-    "status": "Complete",
-    "tags": ["JavaScript", "HTML", "CSS"],
-    "image": "assets\\projects\\project-banners\\pomodorostudy.png",
-    "url": "https://pomodorostudy.blrc.me/",
-    "githuburl": "https://github.com/Butterific/pomodorostudy"
+    "title": "placeholder",
+    "description": "placeholder",
+    "status": "placeholder",
+    "tags": ["placeholder", "placeholder", "placeholder", "placeholder"],
+    "image": "assets\\placeholder.png",
+    "githuburl": "placeholder"
   }
 ]
