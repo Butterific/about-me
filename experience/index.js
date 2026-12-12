@@ -4,23 +4,11 @@ const dots = carousel.querySelector('[data-work-dots]');
 const count = carousel.querySelector('[data-work-count]');
 const previous_button = carousel.querySelector('[data-previous]');
 const next_button = carousel.querySelector('[data-next]');
+const picker_toggle = carousel.querySelector('[data-work-picker-toggle]');
 
 let works = [];
 let active_index = 0;
 let selector_is_open = false;
-
-function update_works_visibility() {
-  const section_is_open = !skills_section.hidden || !about_section.hidden;
-  carousel.hidden = section_is_open;
-}
-
-function close_section(section, toggle, label) {
-  section.classList.remove('is-visible');
-  section.hidden = true;
-  toggle.setAttribute('aria-expanded', 'false');
-  toggle.setAttribute('aria-label', `Show ${label}`);
-}
-
 
 function render_work(direction = 'initial') {
   selector_is_open = false;
@@ -245,7 +233,6 @@ fetch('work.json')
     return response.json();
   })
   .then((data) => {
-
     works = data.filter((work) => work && typeof work.title === 'string');
 
     if (works.length === 0) {
