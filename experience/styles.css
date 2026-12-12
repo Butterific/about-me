@@ -262,14 +262,11 @@ canvas {
 
 /* slide */
 .pslides {
+  position: relative;
   display: grid;
   min-height: calc(var(--stage-h) - 2px);
   grid-template-columns: minmax(0, 1fr);
   animation: arrive 220ms ease-out both;
-}
-
-.pslides.has-image {
-  grid-template-columns: minmax(0, 5fr) minmax(0, 6fr);
 }
 
 .pslides--down {
@@ -281,10 +278,18 @@ canvas {
 }
 
 .work-media {
-  position: relative;
-  min-height: 220px;
-  border-right: 1px solid var(--line);
-  background: rgba(8, 11, 10, 0.6);
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+}
+
+.pslides.has-image::after {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  background: linear-gradient(90deg, rgba(8, 11, 10, 0.88), rgba(8, 11, 10, 0.62) 55%, rgba(8, 11, 10, 0.2));
+  content: "";
+  pointer-events: none;
 }
 
 .work-image {
@@ -298,6 +303,8 @@ canvas {
 }
 
 .work-body {
+  position: relative;
+  z-index: 2;
   display: flex;
   min-width: 0;
   flex-direction: column;
@@ -728,17 +735,13 @@ a:focus-visible {
     padding: 14px;
   }
 
-  .pslides,
-  .pslides.has-image {
-    grid-template-columns: minmax(0, 1fr);
-    min-height: 0;
+  .pslides {
+    min-height: 220px;
   }
 
-  .work-media {
-    min-height: 0;
-    aspect-ratio: 16 / 9;
-    border-right: 0;
-    border-bottom: 1px solid var(--line);
+  /* text spans the full width on phones, so darken the image more */
+  .pslides.has-image::after {
+    background: linear-gradient(90deg, rgba(8, 11, 10, 0.9), rgba(8, 11, 10, 0.78) 60%, rgba(8, 11, 10, 0.6));
   }
 
   .work-body {
