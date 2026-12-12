@@ -77,8 +77,6 @@ function render_work(direction = 'initial') {
   stage.classList.remove('is-browsing');
   picker_toggle.setAttribute('aria-expanded', 'false');
   picker_toggle.textContent = 'Browse';
-  previous_button.hidden = false;
-  next_button.hidden = false;
 
   const work = works[active_index];
   const slide = el('article', `pslides pslides--${direction}`);
@@ -132,10 +130,10 @@ function render_work(direction = 'initial') {
 
   const links = el('div', 'work-links');
   if (work.url) {
-    links.append(make_link('View work ↗️', work.url, `View ${work.title} work ↗️`));
+    links.append(make_link('View work', work.url, `View ${work.title} work`));
   }
   if (work.githuburl) {
-    links.append(make_link('GitHub ↗️', work.githuburl, `View ${work.title} on GitHub ↗️`));
+    links.append(make_link('GitHub', work.githuburl, `View ${work.title} on GitHub`));
   }
   if (links.childElementCount > 0) {
     body.append(links);
@@ -175,8 +173,8 @@ function render_work_selector() {
   selector_is_open = true;
   picker_toggle.setAttribute('aria-expanded', 'true');
   picker_toggle.textContent = 'Back';
-  previous_button.hidden = true;
-  next_button.hidden = true;
+  previous_button.disabled = true;
+  next_button.disabled = true;
 
   let query = '';
   let status_filter = 'all';
