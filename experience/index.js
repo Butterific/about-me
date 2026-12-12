@@ -9,7 +9,6 @@ const next_button = carousel.querySelector('[data-next]');
 const picker_toggle = carousel.querySelector('[data-work-picker-toggle]');
 
 let works = [];
-let order = [];
 let active_index = 0;
 let selector_is_open = false;
 let is_scrubbing = false;
@@ -34,28 +33,16 @@ function slugify(text) {
   return String(text).toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '');
 }
 
-function make_order(length) {
-  const list = Array.from({ length }, (_, index) => index);
-  for (let i = list.length - 1; i > 0; i--) {
-    const j = Math.floor(Math.random() * (i + 1));
-    [list[i], list[j]] = [list[j], list[i]];
-  }
-  return list;
-}
-
-function current_position() {
-  return order.indexOf(active_index);
-}
-
 // deep links: butterlabs.app/experience/#work-name
 function index_from_hash() {
   let slug = '';
   try {
     slug = decodeURIComponent(location.hash.slice(1));
   } catch {
-    return -1;
+    return 0;
   }
-  return works.findIndex((work) => slugify(work.title) === slug);
+  const found = works.findIndex((work) => slugify(work.title) === slug);
+  return found === -1 ? 0 : found;
 }
 
 function sync_hash() {
@@ -76,14 +63,13 @@ function make_link(label, href, aria_label) {
 
 function update_track() {
   const total = works.length;
-  const position = current_position();
-  const ratio = total > 1 ? position / (total - 1) : 0;
+  const ratio = total > 1 ? active_index / (total - 1) : 0;
   const percent = `${ratio * 100}%`;
   track_fill.style.width = percent;
   track_thumb.style.left = percent;
   track.setAttribute('aria-valuemax', String(total));
-  track.setAttribute('aria-valuenow', String(position + 1));
-  track.setAttribute('aria-valuetext', `${position + 1} of ${total}: ${works[active_index].title}`);
+  track.setAttribute('aria-valuenow', String(active_index + 1));
+  track.setAttribute('aria-valuetext', `${active_index + 1} of ${total}: ${works[active_index].title}`);
 }
 
 function render_work(direction = 'initial') {
@@ -92,12 +78,11 @@ function render_work(direction = 'initial') {
   picker_toggle.setAttribute('aria-expanded', 'false');
   picker_toggle.textContent = 'Browse';
 
-  const position = current_position();
   const work = works[active_index];
   const slide = el('article', `pslides pslides--${direction}`);
   slide.setAttribute('role', 'group');
   slide.setAttribute('aria-roledescription', 'slide');
-  slide.setAttribute('aria-label', `${position + 1} of ${works.length}`);
+  slide.setAttribute('aria-label', `${active_index + 1} of ${works.length}`);
 
   if (typeof work.image === 'string' && work.image.trim()) {
     const media = el('div', 'work-media');
@@ -157,7 +142,7 @@ function render_work(direction = 'initial') {
   slide.append(body);
   stage.replaceChildren(slide);
 
-  count.textContent = `${pad(position + 1, works.length)} / ${pad(works.length, works.length)}`;
+  count.textContent = `${pad(active_index + 1, works.length)} / ${pad(works.length, works.length)}`;
   previous_button.disabled = works.length < 2;
   next_button.disabled = works.length < 2;
   update_track();
@@ -391,20 +376,10 @@ function render_work_selector() {
 
 function move_to(index, direction) {
   const target = (index + works.length) % works.length;
-  const heading = direction || (order.indexOf(target) > current_position() ? 'up' : 'down');
+  const heading = direction || (target > active_index ? 'up' : 'down');
   active_index = target;
   render_work(heading);
   sync_hash();
-}
-
-function step(delta) {
-  const position = (current_position() + delta + works.length) % works.length;
-  move_to(order[position], delta > 0 ? 'up' : 'down');
-}
-
-function move_to_position(position, direction) {
-  const clamped = Math.min(works.length - 1, Math.max(0, position));
-  move_to(order[clamped], direction);
 }
 
 function show_status(message) {
@@ -428,11 +403,11 @@ picker_toggle.addEventListener('click', () => {
   }
 });
 
-previous_button.addEventListener('click', () => step(-1));
-next_button.addEventListener('click', () => step(1));
+previous_button.addEventListener('click', () => move_to(active_index - 1, 'down'));
+next_button.addEventListener('click', () => move_to(active_index + 1, 'up'));
 
 // position slider: click or drag to jump anywhere
-function position_from_pointer(event) {
+function index_from_pointer(event) {
   const rail = track.firstElementChild.getBoundingClientRect();
   const ratio = rail.width > 0
     ? Math.min(1, Math.max(0, (event.clientX - rail.left) / rail.width))
@@ -441,9 +416,9 @@ function position_from_pointer(event) {
 }
 
 function scrub(event) {
-  const target = position_from_pointer(event);
-  if (target !== current_position()) {
-    move_to_position(target, 'initial');
+  const target = index_from_pointer(event);
+  if (target !== active_index) {
+    move_to(target, 'initial');
   }
 }
 
@@ -483,7 +458,7 @@ stage.addEventListener('pointerup', (event) => {
   const dy = event.clientY - swipe_start.y;
   swipe_start = null;
   if (works.length > 1 && Math.abs(dx) > 50 && Math.abs(dx) > Math.abs(dy) * 1.5) {
-    step(dx < 0 ? 1 : -1);
+    move_to(active_index + (dx < 0 ? 1 : -1), dx < 0 ? 'up' : 'down');
   }
 });
 
@@ -501,17 +476,17 @@ carousel.addEventListener('keydown', (event) => {
   let handled = true;
 
   if (event.key === 'ArrowLeft') {
-    step(-1);
+    move_to(active_index - 1, 'down');
   } else if (event.key === 'ArrowRight') {
-    step(1);
+    move_to(active_index + 1, 'up');
   } else if (on_track && event.key === 'Home') {
-    move_to_position(0, 'down');
+    move_to(0, 'down');
   } else if (on_track && event.key === 'End') {
-    move_to_position(works.length - 1, 'up');
+    move_to(works.length - 1, 'up');
   } else if (on_track && event.key === 'PageUp') {
-    move_to_position(current_position() - 10, 'down');
+    move_to(Math.max(0, active_index - 10), 'down');
   } else if (on_track && event.key === 'PageDown') {
-    move_to_position(current_position() + 10, 'up');
+    move_to(Math.min(works.length - 1, active_index + 10), 'up');
   } else {
     handled = false;
   }
@@ -526,7 +501,7 @@ window.addEventListener('hashchange', () => {
     return;
   }
   const target = index_from_hash();
-  if (target !== -1 && target !== active_index) {
+  if (target !== active_index) {
     move_to(target);
   }
 });
@@ -546,13 +521,9 @@ fetch('work.json')
       return;
     }
 
-    order = make_order(works.length);
-
     picker_toggle.disabled = false;
     track.hidden = works.length < 2;
-
-    const from_hash = index_from_hash();
-    active_index = from_hash === -1 ? order[0] : from_hash;
+    active_index = index_from_hash();
     render_work();
   })
   .catch(() => show_status('an error occured while trying to load works'));
