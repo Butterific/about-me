@@ -110,7 +110,7 @@
       <div class="intro-actions" aria-label="Page sections">
         <button  onclick="window.open('/', 'noopener,noreferrer')" type="button" class="intro-action" aria-label="Back" aria-controls="about-section" aria-expanded="false" data-about-toggle>Back</button>
       </div>
-      <!-- pastwork section -->
+<!-- contributions section -->
       <section class="works" aria-labelledby="ptitle" dpc>
         <div class="pheadings">
           <div>
@@ -121,7 +121,7 @@
           </div>
           <!-- control buttons -->
           <div class="ccontrols">
-            <button type="button" class="work-picker-toggle" data-work-picker-toggle aria-controls="work-picker" aria-expanded="false" disabled>Choose</button>
+            <button type="button" class="work-picker-toggle" data-work-picker-toggle aria-controls="work-picker" aria-expanded="false" disabled>Browse</button>
             <button type="button" class="crar" data-previous aria-label="Previous work">
               <svg aria-hidden="true" viewBox="0 0 24 24" fill="none">
                 <path d="M14.5 5 7.5 12l7 7" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
@@ -139,7 +139,12 @@
           <p class="pstatus" role="status">Loading works...</p>
         </div>
         <div class="cfooter">
-          <div class="cdotts" data-work-dots role="group" aria-label="Choose a work"></div>
+          <div class="work-track" data-work-track role="slider" tabindex="0" aria-label="Position in collection" aria-valuemin="1" hidden>
+            <div class="work-track-rail">
+              <span class="work-track-fill"></span>
+              <span class="work-track-thumb"></span>
+            </div>
+          </div>
           <p class="work-count" data-work-count>-- / --</p>
         </div>
       </section>

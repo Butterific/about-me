@@ -1,6 +1,8 @@
 const carousel = document.querySelector('[dpc]');
 const stage = carousel.querySelector('[data-pstage]');
-const dots = carousel.querySelector('[data-work-dots]');
+const track = carousel.querySelector('[data-work-track]');
+const track_fill = track.querySelector('.work-track-fill');
+const track_thumb = track.querySelector('.work-track-thumb');
 const count = carousel.querySelector('[data-work-count]');
 const previous_button = carousel.querySelector('[data-previous]');
 const next_button = carousel.querySelector('[data-next]');
@@ -9,111 +11,164 @@ const picker_toggle = carousel.querySelector('[data-work-picker-toggle]');
 let works = [];
 let active_index = 0;
 let selector_is_open = false;
+let is_scrubbing = false;
+let swipe_start = null;
+
+function el(tag, class_name, text) {
+  const node = document.createElement(tag);
+  if (class_name) {
+    node.className = class_name;
+  }
+  if (text !== undefined) {
+    node.textContent = text;
+  }
+  return node;
+}
+
+function pad(number, total) {
+  return String(number).padStart(Math.max(2, String(total).length), '0');
+}
+
+function slugify(text) {
+  return String(text).toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '');
+}
+
+// deep links: butterlabs.app/experience/#work-name
+function index_from_hash() {
+  let slug = '';
+  try {
+    slug = decodeURIComponent(location.hash.slice(1));
+  } catch {
+    return 0;
+  }
+  const found = works.findIndex((work) => slugify(work.title) === slug);
+  return found === -1 ? 0 : found;
+}
+
+function sync_hash() {
+  const slug = slugify(works[active_index].title);
+  if (slug) {
+    history.replaceState(null, '', `#${slug}`);
+  }
+}
+
+function make_link(label, href, aria_label) {
+  const link = el('a', 'work-link', label);
+  link.href = href;
+  link.target = '_blank';
+  link.rel = 'noopener noreferrer';
+  link.setAttribute('aria-label', aria_label);
+  return link;
+}
+
+function update_track() {
+  const total = works.length;
+  const ratio = total > 1 ? active_index / (total - 1) : 0;
+  const percent = `${ratio * 100}%`;
+  track_fill.style.width = percent;
+  track_thumb.style.left = percent;
+  track.setAttribute('aria-valuemax', String(total));
+  track.setAttribute('aria-valuenow', String(active_index + 1));
+  track.setAttribute('aria-valuetext', `${active_index + 1} of ${total}: ${works[active_index].title}`);
+}
 
 function render_work(direction = 'initial') {
   selector_is_open = false;
+  stage.classList.remove('is-browsing');
   picker_toggle.setAttribute('aria-expanded', 'false');
-  picker_toggle.textContent = 'Choose';
+  picker_toggle.textContent = 'Browse';
   previous_button.hidden = false;
   next_button.hidden = false;
 
   const work = works[active_index];
-  const slide = document.createElement('article');
-  slide.className = 'pslides';
-  slide.classList.add(`pslides--${direction}`);
+  const slide = el('article', `pslides pslides--${direction}`);
   slide.setAttribute('role', 'group');
   slide.setAttribute('aria-roledescription', 'slide');
   slide.setAttribute('aria-label', `${active_index + 1} of ${works.length}`);
 
-  const index = document.createElement('p');
-  index.className = 'work-index';
-  index.textContent = `work #${String(active_index + 1).padStart(2, '0')}`;
-
-  const work_meta = document.createElement('div');
-  work_meta.className = 'work-meta';
-  work_meta.append(index);
-
-  if (typeof work.status === 'string' && work.status.trim()) {
-    const status = document.createElement('span');
-    status.className = work.status.trim().toLowerCase() === 'past'
-      ? 'work-status work-status--past'
-      : 'work-status';
-    status.textContent = work.status;
-    work_meta.append(status);
-  }
-
   if (typeof work.image === 'string' && work.image.trim()) {
-    const image = document.createElement('img');
-    image.className = 'work-image';
+    const media = el('div', 'work-media');
+    const image = el('img', 'work-image');
     image.src = work.image;
     image.draggable = false;
+    image.decoding = 'async';
     image.alt = typeof work.imageAlt === 'string' && work.imageAlt.trim()
       ? work.imageAlt
       : `${work.title} preview`;
-    image.decoding = 'async';
+    image.addEventListener('error', () => {
+      media.remove();
+      slide.classList.remove('has-image');
+    });
+    media.append(image);
     slide.classList.add('has-image');
-    slide.append(image);
+    slide.append(media);
   }
 
-  const title = document.createElement('h3');
-  title.textContent = work.title;
-  slide.append(work_meta, title);
+  const body = el('div', 'work-body');
+
+  if (typeof work.status === 'string' && work.status.trim()) {
+    const meta = el('div', 'work-meta');
+    meta.append(el(
+      'span',
+      work.status.trim().toLowerCase() === 'past' ? 'work-status work-status--past' : 'work-status',
+      work.status
+    ));
+    body.append(meta);
+  }
+
+  body.append(el('h3', '', work.title));
 
   if (work.description) {
-    const description = document.createElement('p');
-    description.className = 'work-description';
-    description.textContent = work.description;
-    slide.append(description);
+    body.append(el('p', 'work-description', work.description));
   }
 
   if (Array.isArray(work.tags) && work.tags.length > 0) {
-    const tag_list = document.createElement('ul');
-    tag_list.className = 'work-tags';
+    const tag_list = el('ul', 'work-tags');
     for (const tag of work.tags) {
-      const item = document.createElement('li');
-      item.textContent = tag;
-      tag_list.append(item);
+      tag_list.append(el('li', '', tag));
     }
-    slide.append(tag_list);
+    body.append(tag_list);
   }
 
-  const work_links = document.createElement('div');
-  work_links.className = 'work-links';
-
+  const links = el('div', 'work-links');
   if (work.url) {
-    const link = document.createElement('a');
-    link.className = 'work-link';
-    link.href = work.url;
-    link.target = '_blank';
-    link.rel = 'noopener noreferrer';
-    link.textContent = 'View work ↗️';
-    link.setAttribute('aria-label', `View ${work.title} work`);
-    work_links.append(link);
+    links.append(make_link('View work ↗️', work.url, `View ${work.title} work ↗️`));
   }
-
   if (work.githuburl) {
-    const link = document.createElement('a');
-    link.className = 'work-link';
-    link.href = work.githuburl;
-    link.target = '_blank';
-    link.rel = 'noopener noreferrer';
-    link.textContent = 'View on GitHub ↗️';
-    link.setAttribute('aria-label', `View ${work.title} on GitHub`);
-    work_links.append(link);
+    links.append(make_link('GitHub ↗️', work.githuburl, `View ${work.title} on GitHub ↗️`));
+  }
+  if (links.childElementCount > 0) {
+    body.append(links);
   }
 
-  if (work_links.childElementCount > 0) {
-    slide.append(work_links);
-  }
-
+  slide.append(body);
   stage.replaceChildren(slide);
-  count.textContent = `${String(active_index + 1).padStart(2, '0')} / ${String(works.length).padStart(2, '0')}`;
+
+  count.textContent = `${pad(active_index + 1, works.length)} / ${pad(works.length, works.length)}`;
   previous_button.disabled = works.length < 2;
   next_button.disabled = works.length < 2;
+  update_track();
+}
 
-  for (const [index, dot] of [...dots.children].entries()) {
-    dot.setAttribute('aria-current', String(index === active_index));
+const SELECTOR_CHUNK = 40;
+
+function work_status_key(work) {
+  return typeof work.status === 'string' ? work.status.trim().toLowerCase() : '';
+}
+
+function work_matches(work, query, status) {
+  if (status !== 'all' && work_status_key(work) !== status) {
+    return false;
   }
+  if (!query) {
+    return true;
+  }
+  const haystack = [
+    work.title,
+    work.description,
+    ...(Array.isArray(work.tags) ? work.tags : [])
+  ].join(' ').toLowerCase();
+  return query.split(/\s+/).every((term) => haystack.includes(term));
 }
 
 function render_work_selector() {
@@ -123,85 +178,225 @@ function render_work_selector() {
   previous_button.hidden = true;
   next_button.hidden = true;
 
-  const selector_panel = document.createElement('div');
-  selector_panel.className = 'work-selector-panel';
+  let query = '';
+  let status_filter = 'all';
+  let matches = [];
+  let rendered = 0;
 
-  const selector = document.createElement('div');
-  selector.className = 'work-selector';
-  selector.id = 'work-picker';
-  selector.setAttribute('role', 'group');
-  selector.setAttribute('aria-label', 'Choose a work');
+  const panel = document.createElement('div');
+  panel.className = 'work-selector-panel';
 
-  const scroll_hint = document.createElement('p');
-  scroll_hint.className = 'work-selector-hint';
-  scroll_hint.textContent = 'Scroll for more ↓';
-  scroll_hint.hidden = true;
+  // search + count
+  const tools = document.createElement('div');
+  tools.className = 'work-selector-tools';
 
-  for (const [index, work] of works.entries()) {
-    const option = document.createElement('button');
-    option.type = 'button';
-    option.className = 'work-option';
-    option.setAttribute('aria-current', String(index === active_index));
-    option.setAttribute('aria-label', `Show ${work.title}`);
+  const search = document.createElement('input');
+  search.type = 'search';
+  search.className = 'work-search';
+  search.placeholder = 'Search works';
+  search.autocomplete = 'off';
+  search.spellcheck = false;
+  search.setAttribute('aria-label', 'Search works');
+  search.setAttribute('aria-controls', 'work-picker');
 
-    if (typeof work.image === 'string' && work.image.trim()) {
-      const image = document.createElement('img');
-      image.src = work.image;
-      image.alt = '';
-      image.loading = 'lazy';
-      image.draggable = false;
-      option.append(image);
+  const result_count = document.createElement('span');
+  result_count.className = 'work-result-count';
+  result_count.setAttribute('aria-live', 'polite');
+
+  tools.append(search, result_count);
+  panel.append(tools);
+
+  // status filters, only when there is more than one status
+  const statuses = new Map();
+  for (const work of works) {
+    const key = work_status_key(work);
+    if (key && !statuses.has(key)) {
+      statuses.set(key, work.status.trim());
     }
-
-    const details = document.createElement('span');
-    details.className = 'work-option-details';
-
-    const number = document.createElement('span');
-    number.className = 'work-option-number';
-    number.textContent = String(index + 1).padStart(2, '0');
-
-    const title = document.createElement('span');
-    title.className = 'work-option-title';
-    title.textContent = work.title;
-    details.append(number, title);
-
-    if (index === active_index) {
-      const selected = document.createElement('span');
-      selected.className = 'work-option-selected';
-      selected.textContent = 'Selected';
-      details.append(selected);
-    }
-
-    option.append(details);
-    option.addEventListener('click', () => move_to(index));
-    selector.append(option);
   }
 
-  selector_panel.append(selector, scroll_hint);
-  stage.replaceChildren(selector_panel);
-  if (selector.scrollHeight > selector.clientHeight) {
-    selector_panel.classList.add('has-more');
-    scroll_hint.hidden = false;
+  const filter_buttons = [];
+  if (statuses.size > 1) {
+    const filters = document.createElement('div');
+    filters.className = 'work-filters';
+    filters.setAttribute('role', 'group');
+    filters.setAttribute('aria-label', 'Filter by status');
+
+    for (const [key, label] of [['all', 'All'], ...statuses]) {
+      const chip = document.createElement('button');
+      chip.type = 'button';
+      chip.className = 'work-filter';
+      chip.textContent = label;
+      chip.setAttribute('aria-pressed', String(key === status_filter));
+      chip.addEventListener('click', () => {
+        status_filter = key;
+        for (const other of filter_buttons) {
+          other.button.setAttribute('aria-pressed', String(other.key === key));
+        }
+        refresh();
+      });
+      filter_buttons.push({ key, button: chip });
+      filters.append(chip);
+    }
+    panel.append(filters);
+  }
+
+  // list
+  const list = document.createElement('div');
+  list.className = 'work-list';
+  list.id = 'work-picker';
+  list.setAttribute('role', 'group');
+  list.setAttribute('aria-label', 'Choose a work');
+  panel.append(list);
+
+  function make_row(work, index) {
+    const row = document.createElement('button');
+    row.type = 'button';
+    row.className = 'work-row';
+    row.setAttribute('aria-current', String(index === active_index));
+    row.setAttribute('aria-label', `Show ${work.title}`);
+
+    const title = document.createElement('span');
+    title.className = 'work-row-title';
+    title.textContent = work.title;
+    row.append(title);
+
+    if (typeof work.status === 'string' && work.status.trim()) {
+      const status = document.createElement('span');
+      status.className = work_status_key(work) === 'past'
+        ? 'work-row-status work-row-status--past'
+        : 'work-row-status';
+      status.textContent = work.status;
+      row.append(status);
+    }
+
+    row.addEventListener('click', () => move_to(index));
+    return row;
+  }
+
+  // render in chunks so the list stays fast with hundreds of works
+  function render_more() {
+    const next = matches.slice(rendered, rendered + SELECTOR_CHUNK);
+    list.append(...next.map(({ work, index }) => make_row(work, index)));
+    rendered += next.length;
+  }
+
+  function refresh() {
+    matches = [];
+    for (const [index, work] of works.entries()) {
+      if (work_matches(work, query, status_filter)) {
+        matches.push({ work, index });
+      }
+    }
+
+    rendered = 0;
+    list.replaceChildren();
+    list.scrollTop = 0;
+
+    if (matches.length === 0) {
+      const empty = document.createElement('p');
+      empty.className = 'work-empty';
+      empty.textContent = 'No works found.';
+      list.append(empty);
+    } else {
+      render_more();
+    }
+
+    result_count.textContent = matches.length === works.length
+      ? `${works.length} works`
+      : `${matches.length} of ${works.length}`;
+  }
+
+  list.addEventListener('scroll', () => {
+    if (rendered < matches.length && list.scrollTop + list.clientHeight >= list.scrollHeight - 80) {
+      render_more();
+    }
+  });
+
+  search.addEventListener('input', () => {
+    query = search.value.trim().toLowerCase();
+    refresh();
+  });
+
+  // keyboard: search -> list -> search, Escape goes back
+  search.addEventListener('keydown', (event) => {
+    if (event.key === 'ArrowDown') {
+      event.preventDefault();
+      list.querySelector('.work-row')?.focus();
+    } else if (event.key === 'Enter') {
+      list.querySelector('.work-row')?.click();
+    }
+  });
+
+  list.addEventListener('keydown', (event) => {
+    const row = event.target.closest('.work-row');
+    if (!row) {
+      return;
+    }
+
+    if (event.key === 'ArrowDown') {
+      event.preventDefault();
+      if (!row.nextElementSibling && rendered < matches.length) {
+        render_more();
+      }
+      row.nextElementSibling?.focus();
+    } else if (event.key === 'ArrowUp') {
+      event.preventDefault();
+      if (row.previousElementSibling) {
+        row.previousElementSibling.focus();
+      } else {
+        search.focus();
+      }
+    }
+  });
+
+  panel.addEventListener('keydown', (event) => {
+    if (event.key === 'Escape') {
+      render_work();
+      picker_toggle.focus();
+    }
+  });
+
+  stage.classList.add('is-browsing');
+  stage.replaceChildren(panel);
+  refresh();
+
+  // make sure the current work is rendered, then scroll it into view
+  const position = matches.findIndex(({ index }) => index === active_index);
+  while (position >= rendered && rendered < matches.length && rendered < 200) {
+    render_more();
+  }
+  const current = list.querySelector('[aria-current="true"]');
+  if (current) {
+    list.scrollTop = Math.max(0, current.offsetTop - 8);
+  }
+
+  if (window.matchMedia('(hover: hover)').matches) {
+    search.focus({ preventScroll: true });
   }
 }
 
-function move_to(index, direction = 'initial') {
-  active_index = (index + works.length) % works.length;
-  render_work(direction);
+function move_to(index, direction) {
+  const target = (index + works.length) % works.length;
+  const heading = direction || (target > active_index ? 'up' : 'down');
+  active_index = target;
+  render_work(heading);
+  sync_hash();
 }
 
 function show_status(message) {
-  const status = document.createElement('p');
-  status.className = 'pstatus';
+  const status = el('p', 'pstatus', message);
   status.setAttribute('role', 'status');
-  status.textContent = message;
+  stage.classList.remove('is-browsing');
   stage.replaceChildren(status);
   count.textContent = '00 / 00';
   previous_button.disabled = true;
   next_button.disabled = true;
   picker_toggle.disabled = true;
+  track.hidden = true;
 }
 
+// buttons
 picker_toggle.addEventListener('click', () => {
   if (selector_is_open) {
     render_work();
@@ -213,15 +408,103 @@ picker_toggle.addEventListener('click', () => {
 previous_button.addEventListener('click', () => move_to(active_index - 1, 'down'));
 next_button.addEventListener('click', () => move_to(active_index + 1, 'up'));
 
+// position slider: click or drag to jump anywhere
+function index_from_pointer(event) {
+  const rail = track.firstElementChild.getBoundingClientRect();
+  const ratio = rail.width > 0
+    ? Math.min(1, Math.max(0, (event.clientX - rail.left) / rail.width))
+    : 0;
+  return Math.round(ratio * (works.length - 1));
+}
+
+function scrub(event) {
+  const target = index_from_pointer(event);
+  if (target !== active_index) {
+    move_to(target, 'initial');
+  }
+}
+
+track.addEventListener('pointerdown', (event) => {
+  if (works.length < 2) {
+    return;
+  }
+  is_scrubbing = true;
+  track.setPointerCapture?.(event.pointerId);
+  scrub(event);
+});
+
+track.addEventListener('pointermove', (event) => {
+  if (is_scrubbing) {
+    scrub(event);
+  }
+});
+
+for (const type of ['pointerup', 'pointercancel']) {
+  track.addEventListener(type, () => {
+    is_scrubbing = false;
+  });
+}
+
+// swipe on touch screens
+stage.addEventListener('pointerdown', (event) => {
+  if (event.pointerType === 'touch' && !selector_is_open) {
+    swipe_start = { x: event.clientX, y: event.clientY };
+  }
+});
+
+stage.addEventListener('pointerup', (event) => {
+  if (!swipe_start) {
+    return;
+  }
+  const dx = event.clientX - swipe_start.x;
+  const dy = event.clientY - swipe_start.y;
+  swipe_start = null;
+  if (works.length > 1 && Math.abs(dx) > 50 && Math.abs(dx) > Math.abs(dy) * 1.5) {
+    move_to(active_index + (dx < 0 ? 1 : -1), dx < 0 ? 'up' : 'down');
+  }
+});
+
+stage.addEventListener('pointercancel', () => {
+  swipe_start = null;
+});
+
+// keyboard
 carousel.addEventListener('keydown', (event) => {
-  if (selector_is_open) {
+  if (selector_is_open || works.length < 2 || event.target.matches('input')) {
     return;
   }
 
-  if (event.key === 'ArrowLeft' && works.length > 1) {
+  const on_track = event.target === track;
+  let handled = true;
+
+  if (event.key === 'ArrowLeft') {
     move_to(active_index - 1, 'down');
-  } else if (event.key === 'ArrowRight' && works.length > 1) {
+  } else if (event.key === 'ArrowRight') {
     move_to(active_index + 1, 'up');
+  } else if (on_track && event.key === 'Home') {
+    move_to(0, 'down');
+  } else if (on_track && event.key === 'End') {
+    move_to(works.length - 1, 'up');
+  } else if (on_track && event.key === 'PageUp') {
+    move_to(Math.max(0, active_index - 10), 'down');
+  } else if (on_track && event.key === 'PageDown') {
+    move_to(Math.min(works.length - 1, active_index + 10), 'up');
+  } else {
+    handled = false;
+  }
+
+  if (handled) {
+    event.preventDefault();
+  }
+});
+
+window.addEventListener('hashchange', () => {
+  if (works.length === 0 || !location.hash) {
+    return;
+  }
+  const target = index_from_hash();
+  if (target !== active_index) {
+    move_to(target);
   }
 });
 
@@ -241,17 +524,8 @@ fetch('work.json')
     }
 
     picker_toggle.disabled = false;
-    dots.replaceChildren(...works.map((work, index) => {
-      const dot = document.createElement('button');
-      dot.type = 'button';
-      dot.className = 'cdott';
-      dot.textContent = String(index + 1).padStart(2, '0');
-      dot.setAttribute('aria-label', `Show work ${index + 1}: ${work.title}`);
-      dot.setAttribute('aria-current', String(index === active_index));
-      dot.addEventListener('click', () => move_to(index));
-      return dot;
-    }));
-
+    track.hidden = works.length < 2;
+    active_index = index_from_hash();
     render_work();
   })
   .catch(() => show_status('an error occured while trying to load works'));
