@@ -271,6 +271,7 @@ canvas {
 }
 
 .pheadings {
+  align-items: flex-end;
   margin-bottom: 18px;
 }
 
@@ -281,6 +282,7 @@ canvas {
 .projects h2 {
   margin: 0;
   font-size: 30px;
+  line-height: 42px; /* same height as the buttons so they line up with the title */
 }
 
 .ccontrols {
@@ -290,6 +292,7 @@ canvas {
 }
 
 .project-picker-toggle {
+  min-width: 84px;
   min-height: 42px;
   padding: 0 12px;
   border: 1px solid var(--line);
@@ -326,7 +329,9 @@ canvas {
 }
 
 .crar[hidden] {
-  display: none;
+  display: grid;
+  visibility: hidden;
+  pointer-events: none;
 }
 
 .crar svg {
@@ -602,55 +607,79 @@ canvas {
 
 .cfooter {
   min-height: 44px;
+  gap: 18px;
   padding-top: 12px;
 }
 
-.cdotts {
-  display: flex;
+.project-track {
+  position: relative;
   flex: 1 1 auto;
-  flex-wrap: nowrap;
-  gap: 6px;
-  min-width: 0;
-  max-width: calc(100% - 72px);
-  overflow-x: auto;
-  overflow-y: hidden;
-  scrollbar-color: var(--line) transparent;
-  scrollbar-width: thin;
-}
-
-.cdott {
-  flex: 0 0 30px;
-  min-width: 30px;
   height: 30px;
-  padding: 0;
-  border: 1px solid var(--line);
-  border-radius: 999px;
-  color: var(--muted);
-  background: transparent;
-  font: inherit;
-  font-size: 11px;
-  font-variant-numeric: tabular-nums;
   cursor: pointer;
+  touch-action: none;
+  -webkit-user-select: none;
+  user-select: none;
 }
 
-.cdott:hover:not([aria-current="true"]) {
-  border-color: var(--lime);
-  color: var(--ink);
+.project-track[hidden] {
+  display: none;
 }
 
-.cdott[aria-current="true"] {
-  border-color: var(--lime);
-  color: #080b0a;
-  background: var(--lime);
-  font-weight: 700;
-}
-
-.cdott:focus-visible {
+.project-track:focus-visible {
+  outline: 2px solid var(--lime);
   outline-offset: 3px;
+  border-radius: 6px;
+}
+
+.project-track-rail {
+  position: absolute;
+  inset: 0 8px;
+}
+
+.project-track-rail::before {
+  position: absolute;
+  top: 50%;
+  right: 0;
+  left: 0;
+  height: 4px;
+  margin-top: -2px;
+  border-radius: 999px;
+  background: var(--line);
+  content: "";
+}
+
+.project-track-fill {
+  position: absolute;
+  top: 50%;
+  left: 0;
+  width: 0;
+  height: 4px;
+  margin-top: -2px;
+  border-radius: 999px;
+  background: var(--lime);
+}
+
+.project-track-thumb {
+  position: absolute;
+  top: 50%;
+  left: 0;
+  width: 16px;
+  height: 16px;
+  margin: -8px 0 0 -8px;
+  border: 2px solid #080b0a;
+  border-radius: 50%;
+  background: var(--lime);
+  box-shadow: 0 0 0 1px var(--lime);
+}
+
+.project-track:hover .project-track-thumb {
+  transform: scale(1.15);
 }
 
 .project-count {
+  min-width: 7ch;
   margin: 0;
+  text-align: right;
   color: var(--muted);
   font-size: 12px;
   font-variant-numeric: tabular-nums;

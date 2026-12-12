@@ -1,6 +1,8 @@
 const carousel = document.querySelector('[dpc]');
 const stage = carousel.querySelector('[data-pstage]');
-const dots = carousel.querySelector('[data-project-dots]');
+const track = carousel.querySelector('[data-project-track]');
+const track_fill = track.querySelector('.project-track-fill');
+const track_thumb = track.querySelector('.project-track-thumb');
 const count = carousel.querySelector('[data-project-count]');
 const previous_button = carousel.querySelector('[data-previous]');
 const next_button = carousel.querySelector('[data-next]');
@@ -13,6 +15,7 @@ const about_section = document.querySelector('#about-section');
 let projects = [];
 let active_index = 0;
 let selector_is_open = false;
+let is_scrubbing = false;
 
 function update_projects_visibility() {
   const section_is_open = !skills_section.hidden || !about_section.hidden;
@@ -74,6 +77,17 @@ about_toggle.addEventListener('click', () => {
   about_toggle.setAttribute('aria-expanded', String(is_open));
   about_toggle.setAttribute('aria-label', is_open ? 'Hide about' : 'Show about');
 });
+
+function update_track() {
+  const total = projects.length;
+  const ratio = total > 1 ? active_index / (total - 1) : 0;
+  const percent = `${ratio * 100}%`;
+  track_fill.style.width = percent;
+  track_thumb.style.left = percent;
+  track.setAttribute('aria-valuemax', String(total));
+  track.setAttribute('aria-valuenow', String(active_index + 1));
+  track.setAttribute('aria-valuetext', `${active_index + 1} of ${total}: ${projects[active_index].title}`);
+}
 
 function render_project(direction = 'initial') {
   selector_is_open = false;
@@ -174,9 +188,7 @@ function render_project(direction = 'initial') {
   previous_button.disabled = projects.length < 2;
   next_button.disabled = projects.length < 2;
 
-  for (const [index, dot] of [...dots.children].entries()) {
-    dot.setAttribute('aria-current', String(index === active_index));
-  }
+  update_track();
 }
 
 function render_project_selector() {
@@ -263,6 +275,7 @@ function show_status(message) {
   previous_button.disabled = true;
   next_button.disabled = true;
   picker_toggle.disabled = true;
+  track.hidden = true;
 }
 
 picker_toggle.addEventListener('click', () => {
@@ -276,15 +289,73 @@ picker_toggle.addEventListener('click', () => {
 previous_button.addEventListener('click', () => move_to(active_index - 1, 'down'));
 next_button.addEventListener('click', () => move_to(active_index + 1, 'up'));
 
+// position slider: click or drag to jump to any project
+function index_from_pointer(event) {
+  const rail = track.firstElementChild.getBoundingClientRect();
+  const ratio = rail.width > 0
+    ? Math.min(1, Math.max(0, (event.clientX - rail.left) / rail.width))
+    : 0;
+  return Math.round(ratio * (projects.length - 1));
+}
+
+function scrub(event) {
+  const target = index_from_pointer(event);
+  if (target !== active_index) {
+    move_to(target);
+  }
+}
+
+track.addEventListener('pointerdown', (event) => {
+  if (projects.length < 2) {
+    return;
+  }
+  is_scrubbing = true;
+  try {
+    track.setPointerCapture(event.pointerId);
+  } catch {
+    // capture is optional
+  }
+  scrub(event);
+});
+
+track.addEventListener('pointermove', (event) => {
+  if (is_scrubbing) {
+    scrub(event);
+  }
+});
+
+for (const type of ['pointerup', 'pointercancel']) {
+  track.addEventListener(type, () => {
+    is_scrubbing = false;
+  });
+}
+
 carousel.addEventListener('keydown', (event) => {
-  if (selector_is_open) {
+  if (selector_is_open || projects.length < 2) {
     return;
   }
 
-  if (event.key === 'ArrowLeft' && projects.length > 1) {
+  const on_track = event.target === track;
+  let handled = true;
+
+  if (event.key === 'ArrowLeft') {
     move_to(active_index - 1, 'down');
-  } else if (event.key === 'ArrowRight' && projects.length > 1) {
+  } else if (event.key === 'ArrowRight') {
     move_to(active_index + 1, 'up');
+  } else if (on_track && event.key === 'Home') {
+    move_to(0, 'down');
+  } else if (on_track && event.key === 'End') {
+    move_to(projects.length - 1, 'up');
+  } else if (on_track && event.key === 'PageUp') {
+    move_to(Math.max(0, active_index - 10), 'down');
+  } else if (on_track && event.key === 'PageDown') {
+    move_to(Math.min(projects.length - 1, active_index + 10), 'up');
+  } else {
+    handled = false;
+  }
+
+  if (handled) {
+    event.preventDefault();
   }
 });
 
@@ -305,16 +376,7 @@ fetch('projects.json')
     }
 
     picker_toggle.disabled = false;
-    dots.replaceChildren(...projects.map((project, index) => {
-      const dot = document.createElement('button');
-      dot.type = 'button';
-      dot.className = 'cdott';
-      dot.textContent = String(index + 1).padStart(2, '0');
-      dot.setAttribute('aria-label', `Show project ${index + 1}: ${project.title}`);
-      dot.setAttribute('aria-current', String(index === active_index));
-      dot.addEventListener('click', () => move_to(index));
-      return dot;
-    }));
+    track.hidden = projects.length < 2;
 
     render_project();
   })

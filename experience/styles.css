@@ -153,7 +153,7 @@ canvas {
 .pheadings {
   display: flex;
   flex-wrap: wrap;
-  align-items: center;
+  align-items: flex-end;
   justify-content: space-between;
   gap: 12px;
   margin-bottom: 18px;
@@ -166,6 +166,7 @@ canvas {
 .works h2 {
   margin: 0;
   font-size: 30px;
+  line-height: 42px; /* same height as the buttons so they line up with the title */
 }
 
 .ccontrols {
@@ -175,6 +176,7 @@ canvas {
 }
 
 .work-picker-toggle {
+  min-width: 84px;
   min-height: 42px;
   padding: 0 14px;
   border: 1px solid var(--line);
@@ -212,7 +214,9 @@ canvas {
 }
 
 .crar[hidden] {
-  display: none;
+  display: grid;
+  visibility: hidden;
+  pointer-events: none;
 }
 
 .crar svg {

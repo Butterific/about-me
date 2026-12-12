@@ -170,7 +170,13 @@
           <p class="pstatus" role="status">Loading projects...</p>
         </div>
         <div class="cfooter">
-          <div class="cdotts" data-project-dots role="group" aria-label="Choose a project"></div>
+          <!-- position slider, works with any number of projects -->
+          <div class="project-track" data-project-track role="slider" tabindex="0" aria-label="Position in projects" aria-valuemin="1" hidden>
+            <div class="project-track-rail">
+              <span class="project-track-fill"></span>
+              <span class="project-track-thumb"></span>
+            </div>
+          </div>
           <p class="project-count" data-project-count>-- / --</p>
         </div>
       </section>
