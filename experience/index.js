@@ -8,8 +8,6 @@ const previous_button = carousel.querySelector('[data-previous]');
 const next_button = carousel.querySelector('[data-next]');
 const picker_toggle = carousel.querySelector('[data-work-picker-toggle]');
 
-// works keeps the json order (used by the picker list)
-// order is a shuffled list of indexes into works (used by the carousel)
 let works = [];
 let order = [];
 let active_index = 0;
@@ -36,7 +34,6 @@ function slugify(text) {
   return String(text).toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '');
 }
 
-// Fisher-Yates shuffle of 0..length-1
 function make_order(length) {
   const list = Array.from({ length }, (_, index) => index);
   for (let i = list.length - 1; i > 0; i--) {
@@ -46,13 +43,11 @@ function make_order(length) {
   return list;
 }
 
-// where the active work sits in the shuffled order
 function current_position() {
   return order.indexOf(active_index);
 }
 
 // deep links: butterlabs.app/experience/#work-name
-// returns -1 when there is no matching work
 function index_from_hash() {
   let slug = '';
   try {
@@ -259,7 +254,7 @@ function render_work_selector() {
     panel.append(filters);
   }
 
-  // list (always in json order)
+  // list
   const list = document.createElement('div');
   list.className = 'work-list';
   list.id = 'work-picker';
@@ -394,7 +389,6 @@ function render_work_selector() {
   }
 }
 
-// jump to a work by its json index
 function move_to(index, direction) {
   const target = (index + works.length) % works.length;
   const heading = direction || (order.indexOf(target) > current_position() ? 'up' : 'down');
@@ -403,13 +397,11 @@ function move_to(index, direction) {
   sync_hash();
 }
 
-// move through the shuffled order
 function step(delta) {
   const position = (current_position() + delta + works.length) % works.length;
   move_to(order[position], delta > 0 ? 'up' : 'down');
 }
 
-// jump to a spot in the shuffled order
 function move_to_position(position, direction) {
   const clamped = Math.min(works.length - 1, Math.max(0, position));
   move_to(order[clamped], direction);
