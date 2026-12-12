@@ -16,13 +16,12 @@
     "url": "https://www.roblox.com/games/117216450158638/FIND-THE-BOMBS"
   },
   {
-    "title": "ButterOS",
-    "description": "A small web based operating system that I made that runs on the browser.",
-    "status": "Complete",
-    "tags": ["JavaScript", "HTML", "CSS"],
-    "image": "assets\\projects\\project-banners\\butteros.png",
-    "url": "https://butteros.blrc.me/",
-    "githuburl": "https://github.com/Butterific/butteros"
+    "title": "DEADSHOT!",
+    "description": "A fast paced Western third-person shooter built around revolvers, quick aim, and competitive gunfights.",
+    "status": "Past",
+    "tags": ["Tester"],
+    "image": "assets\\deadshot.webp",
+    "url": "https://www.roblox.com/games/125664307137905/DEADSHOT"
   },
   {
     "title": "Terminal Crawler",
