@@ -93,8 +93,6 @@ function render_project(direction = 'initial') {
   selector_is_open = false;
   picker_toggle.setAttribute('aria-expanded', 'false');
   picker_toggle.textContent = 'Choose';
-  previous_button.hidden = false;
-  next_button.hidden = false;
 
   const project = projects[active_index];
   const slide = document.createElement('article');
@@ -191,72 +189,228 @@ function render_project(direction = 'initial') {
   update_track();
 }
 
+const SELECTOR_CHUNK = 40;
+
+function project_status_key(project) {
+  return typeof project.status === 'string' ? project.status.trim().toLowerCase() : '';
+}
+
+function project_matches(project, query, status) {
+  if (status !== 'all' && project_status_key(project) !== status) {
+    return false;
+  }
+  if (!query) {
+    return true;
+  }
+  const haystack = [
+    project.title,
+    project.description,
+    ...(Array.isArray(project.tags) ? project.tags : [])
+  ].join(' ').toLowerCase();
+  return query.split(/\s+/).every((term) => haystack.includes(term));
+}
+
 function render_project_selector() {
   selector_is_open = true;
   picker_toggle.setAttribute('aria-expanded', 'true');
   picker_toggle.textContent = 'Back';
-  previous_button.hidden = true;
-  next_button.hidden = true;
+  previous_button.disabled = true;
+  next_button.disabled = true;
 
-  const selector_panel = document.createElement('div');
-  selector_panel.className = 'project-selector-panel';
+  let query = '';
+  let status_filter = 'all';
+  let matches = [];
+  let rendered = 0;
 
-  const selector = document.createElement('div');
-  selector.className = 'project-selector';
-  selector.id = 'project-picker';
-  selector.setAttribute('role', 'group');
-  selector.setAttribute('aria-label', 'Choose a project');
+  const panel = document.createElement('div');
+  panel.className = 'project-selector-panel';
 
-  const scroll_hint = document.createElement('p');
-  scroll_hint.className = 'project-selector-hint';
-  scroll_hint.textContent = 'Scroll for more ↓';
-  scroll_hint.hidden = true;
+  // search + count
+  const tools = document.createElement('div');
+  tools.className = 'project-selector-tools';
 
-  for (const [index, project] of projects.entries()) {
-    const option = document.createElement('button');
-    option.type = 'button';
-    option.className = 'project-option';
-    option.setAttribute('aria-current', String(index === active_index));
-    option.setAttribute('aria-label', `Show ${project.title}`);
+  const search = document.createElement('input');
+  search.type = 'search';
+  search.className = 'project-search';
+  search.placeholder = 'Search projects';
+  search.autocomplete = 'off';
+  search.spellcheck = false;
+  search.setAttribute('aria-label', 'Search projects');
+  search.setAttribute('aria-controls', 'project-picker');
 
-    if (typeof project.image === 'string' && project.image.trim()) {
-      const image = document.createElement('img');
-      image.src = project.image;
-      image.alt = '';
-      image.loading = 'lazy';
-      image.draggable = false;
-      option.append(image);
+  const result_count = document.createElement('span');
+  result_count.className = 'project-result-count';
+  result_count.setAttribute('aria-live', 'polite');
+
+  tools.append(search, result_count);
+  panel.append(tools);
+
+  // status filters, only when there is more than one status
+  const statuses = new Map();
+  for (const project of projects) {
+    const key = project_status_key(project);
+    if (key && !statuses.has(key)) {
+      statuses.set(key, project.status.trim());
     }
-
-    const details = document.createElement('span');
-    details.className = 'project-option-details';
-
-    const number = document.createElement('span');
-    number.className = 'project-option-number';
-    number.textContent = String(index + 1).padStart(2, '0');
-
-    const title = document.createElement('span');
-    title.className = 'project-option-title';
-    title.textContent = project.title;
-    details.append(number, title);
-
-    if (index === active_index) {
-      const selected = document.createElement('span');
-      selected.className = 'project-option-selected';
-      selected.textContent = 'Selected';
-      details.append(selected);
-    }
-
-    option.append(details);
-    option.addEventListener('click', () => move_to(index));
-    selector.append(option);
   }
 
-  selector_panel.append(selector, scroll_hint);
-  stage.replaceChildren(selector_panel);
-  if (selector.scrollHeight > selector.clientHeight) {
-    selector_panel.classList.add('has-more');
-    scroll_hint.hidden = false;
+  const filter_buttons = [];
+  if (statuses.size > 1) {
+    const filters = document.createElement('div');
+    filters.className = 'project-filters';
+    filters.setAttribute('role', 'group');
+    filters.setAttribute('aria-label', 'Filter by status');
+
+    for (const [key, label] of [['all', 'All'], ...statuses]) {
+      const chip = document.createElement('button');
+      chip.type = 'button';
+      chip.className = 'project-filter';
+      chip.textContent = label;
+      chip.setAttribute('aria-pressed', String(key === status_filter));
+      chip.addEventListener('click', () => {
+        status_filter = key;
+        for (const other of filter_buttons) {
+          other.button.setAttribute('aria-pressed', String(other.key === key));
+        }
+        refresh();
+      });
+      filter_buttons.push({ key, button: chip });
+      filters.append(chip);
+    }
+    panel.append(filters);
+  }
+
+  // list
+  const list = document.createElement('div');
+  list.className = 'project-list';
+  list.id = 'project-picker';
+  list.setAttribute('role', 'group');
+  list.setAttribute('aria-label', 'Choose a project');
+  panel.append(list);
+
+  function make_row(project, index) {
+    const row = document.createElement('button');
+    row.type = 'button';
+    row.className = 'project-row';
+    row.setAttribute('aria-current', String(index === active_index));
+    row.setAttribute('aria-label', `Show ${project.title}`);
+
+    const title = document.createElement('span');
+    title.className = 'project-row-title';
+    title.textContent = project.title;
+    row.append(title);
+
+    if (typeof project.status === 'string' && project.status.trim()) {
+      const status = document.createElement('span');
+      status.className = project_status_key(project) === 'past'
+        ? 'project-row-status project-row-status--past'
+        : 'project-row-status';
+      status.textContent = project.status;
+      row.append(status);
+    }
+
+    row.addEventListener('click', () => move_to(index));
+    return row;
+  }
+
+  // render in chunks so the list stays fast with hundreds of projects
+  function render_more() {
+    const next = matches.slice(rendered, rendered + SELECTOR_CHUNK);
+    list.append(...next.map(({ project, index }) => make_row(project, index)));
+    rendered += next.length;
+  }
+
+  function refresh() {
+    matches = [];
+    for (const [index, project] of projects.entries()) {
+      if (project_matches(project, query, status_filter)) {
+        matches.push({ project, index });
+      }
+    }
+
+    rendered = 0;
+    list.replaceChildren();
+    list.scrollTop = 0;
+
+    if (matches.length === 0) {
+      const empty = document.createElement('p');
+      empty.className = 'project-empty';
+      empty.textContent = 'No projects found.';
+      list.append(empty);
+    } else {
+      render_more();
+    }
+
+    result_count.textContent = matches.length === projects.length
+      ? `${projects.length} projects`
+      : `${matches.length} of ${projects.length}`;
+  }
+
+  list.addEventListener('scroll', () => {
+    if (rendered < matches.length && list.scrollTop + list.clientHeight >= list.scrollHeight - 80) {
+      render_more();
+    }
+  });
+
+  search.addEventListener('input', () => {
+    query = search.value.trim().toLowerCase();
+    refresh();
+  });
+
+  // keyboard: search -> list -> search, Escape goes back
+  search.addEventListener('keydown', (event) => {
+    if (event.key === 'ArrowDown') {
+      event.preventDefault();
+      list.querySelector('.project-row')?.focus();
+    } else if (event.key === 'Enter') {
+      list.querySelector('.project-row')?.click();
+    }
+  });
+
+  list.addEventListener('keydown', (event) => {
+    const row = event.target.closest('.project-row');
+    if (!row) {
+      return;
+    }
+
+    if (event.key === 'ArrowDown') {
+      event.preventDefault();
+      if (!row.nextElementSibling && rendered < matches.length) {
+        render_more();
+      }
+      row.nextElementSibling?.focus();
+    } else if (event.key === 'ArrowUp') {
+      event.preventDefault();
+      if (row.previousElementSibling) {
+        row.previousElementSibling.focus();
+      } else {
+        search.focus();
+      }
+    }
+  });
+
+  panel.addEventListener('keydown', (event) => {
+    if (event.key === 'Escape') {
+      render_project();
+      picker_toggle.focus();
+    }
+  });
+
+  stage.replaceChildren(panel);
+  refresh();
+
+  // make sure the current project is rendered, then scroll it into view
+  const position = matches.findIndex(({ index }) => index === active_index);
+  while (position >= rendered && rendered < matches.length && rendered < 200) {
+    render_more();
+  }
+  const current = list.querySelector('[aria-current="true"]');
+  if (current) {
+    list.scrollTop = Math.max(0, current.offsetTop - 8);
+  }
+
+  if (window.matchMedia('(hover: hover)').matches) {
+    search.focus({ preventScroll: true });
   }
 }
 
