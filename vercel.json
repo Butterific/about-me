@@ -3,8 +3,21 @@
   "buildCommand": "if [ -n \"$VERCEL\" ] || [ -n \"$CF_PAGES\" ]; then SHORT=$(printf '%.7s' \"${CF_PAGES_COMMIT_SHA:-$VERCEL_GIT_COMMIT_SHA}\"); find . -name '*.html' -exec sed -i \"s/__COMMIT_HASH__/${SHORT:-local}/g\" {} +; fi",
   "devCommand": "npx serve -l $PORT",
   "outputDirectory": ".",
-  "trailingSlash": true,
   "routes": [
+    {
+      "src": "^/experience$",
+      "status": 308,
+      "headers": {
+        "Location": "/experience/"
+      }
+    },
+    {
+      "src": "^/(?:c|contribution|contributions)/?$",
+      "status": 308,
+      "headers": {
+        "Location": "/experience/"
+      }
+    },
     {
       "handle": "filesystem"
     },
