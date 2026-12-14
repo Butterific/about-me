@@ -1,3 +1,12 @@
+/* registering my font  */
+@font-face {
+  font-family: 'Space Grotesk';
+  src: url('./assets/fonts/SpaceGrotesk-SemiBold.ttf') format('truetype');
+  font-weight: normal;
+  font-style: normal;
+  font-display: swap;
+}
+
 /* custom highlight color */
 ::selection {
   background-color: #c6f36b7e;
@@ -780,7 +789,7 @@ a:focus-visible {
 
 @media (max-width: 600px) {
   .pshell {
-    width: 100% - 32px;
+    width: calc(100% - 32px);
     justify-content: flex-start;
     padding: 48px 0 36px;
   }
