@@ -692,7 +692,7 @@ a:focus-visible {
 
 @media (max-width: 600px) {
   .pshell {
-    width: calc(100% - 32px);
+    width: 100% - 32px;
     justify-content: flex-start;
     padding: 48px 0 36px;
   }
@@ -739,7 +739,6 @@ a:focus-visible {
     min-height: 220px;
   }
 
-  /* text spans the full width on phones, so darken the image more */
   .pslides.has-image::after {
     background: linear-gradient(90deg, rgba(8, 11, 10, 0.9), rgba(8, 11, 10, 0.78) 60%, rgba(8, 11, 10, 0.6));
   }
