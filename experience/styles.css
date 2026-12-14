@@ -1,7 +1,7 @@
 /* registering my font  */
 @font-face {
   font-family: 'Space Grotesk';
-  src: url('../assets/fonts/SpaceGrotesk-SemiBold.ttf') format('truetype');
+  src: url('../assets/fonts/SpaceGrotesk-Light.ttf') format('truetype');
   font-weight: normal;
   font-style: normal;
   font-display: swap;
