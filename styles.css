@@ -884,3 +884,35 @@ a:focus-visible {
   color: var(--lime-dark);
   text-decoration: none;
 }
+/* typewritter */
+.intro.is-typing {
+  visibility: visible;
+}
+
+.intro {
+  visibility: hidden;
+}
+
+.typing-cursor {
+  display: inline-block;
+  width: 0.12em;
+  height: 1em;
+  margin-left: 2px;
+  vertical-align: -0.1em;
+  background-color: var(--lime);
+  animation: cursor-blink 0.75s step-end infinite;
+}
+
+@keyframes cursor-blink {
+  from, to { opacity: 1; }
+  50% { opacity: 0; }
+}
+/* reduced motion */
+@media (prefers-reduced-motion: reduce) {
+  .intro {
+    visibility: visible;
+  }
+  .typing-cursor {
+    display: none;
+  }
+}
