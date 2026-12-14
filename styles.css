@@ -1,8 +1,9 @@
+/* custom highlight color */
 ::selection {
   background-color: #c6f36b7e;
   color: #fffcfb;
 }
-
+/* color palette */
 :root {
   color-scheme: dark;
   --ink: #f5f4ed;
@@ -25,7 +26,7 @@ body {
   background: #080b0a;
   font-family: "Space Grotesk", sans-serif;
 }
-
+/* shader config so it shows on the background */
 canvas {
   position: fixed;
   inset: 0;
@@ -35,7 +36,7 @@ canvas {
   height: 100%;
   pointer-events: none;
 }
-
+/* the project box that holds the project showcaser */
 .pshell {
   display: flex;
   width: min(920px, calc(100% - 40px));
@@ -45,7 +46,7 @@ canvas {
   margin: 0 auto;
   padding: 60px 0;
 }
-
+/* contact row css */
 .contact-row {
   display: flex;
   align-items: center;
@@ -54,32 +55,32 @@ canvas {
   margin: 0 auto 30px;
   font-size: 13px;
 }
-
+/* contact row css */
 .contact-label {
   color: var(--muted);
   font-size: 11px;
   font-weight: 700;
   letter-spacing: 0.12em;
 }
-
+/* contact row css */
 .contact-row a {
   color: var(--ink);
   font-weight: 700;
   text-decoration-color: var(--lime);
   text-underline-offset: 4px;
 }
-
+/* contact row css */
 .contact-row a:hover {
   color: var(--lime);
 }
-
+/* intro css */
 .intro {
   max-width: 720px;
   margin: 0 auto 50px;
   padding-left: 22px;
   border-left: 3px solid var(--lime);
 }
-
+/* feature/small text part */
 .featurepart {
   margin: 0 0 12px;
   color: var(--lime);
@@ -94,12 +95,12 @@ canvas {
   font-family: Knewave, sans-serif;
   font-weight: 400;
 }
-
+/* intro heading */
 .intro h1 {
   margin: 0 0 14px;
   font-size: 42px;
 }
-
+/* intro paragraph */
 .intro > p:last-child {
   max-width: 66ch;
   margin: 0;
@@ -116,11 +117,11 @@ canvas {
   margin: -30px auto 50px;
 }
 
-/* a duplicated .intro-actions sits 10px under the previous one */
+
 .intro-actions + .intro-actions {
   margin-top: -44px;
 }
-
+/* intro buttons */
 .intro-action {
   flex: 1;
   width: 100%;
