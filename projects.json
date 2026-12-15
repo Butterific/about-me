@@ -4,7 +4,7 @@
     "description": "A goofy discord bot",
     "status": "Active",
     "tags": ["JavaScript", "Shell", "Python", "TypeScript"],
-    "image": "assets\\projects\\project-banners\\fish.gif",
+    "image": "assets/projects/project-banners/fish.gif",
     "url": "https://fish.butterlabs.app/"
   },
   {
@@ -12,7 +12,7 @@
     "description": "A simple and secure audio sharing site",
     "status": "Active",
     "tags": ["TypeScript", "SQL", "Wrangler"],
-    "image": "assets\\projects\\project-banners\\streamables.png",
+    "image": "assets/projects/project-banners/streamables.png",
     "url": "https://streamables.butterlabs.app/"
   },
   {
@@ -20,7 +20,7 @@
     "description": "A small web based operating system that I made that runs on the browser.",
     "status": "Complete",
     "tags": ["JavaScript", "HTML", "CSS"],
-    "image": "assets\\projects\\project-banners\\butteros.png",
+    "image": "assets/projects/project-banners/butteros.png",
     "url": "https://butteros.blrc.me/",
     "githuburl": "https://github.com/Butterific/butteros"
   },
@@ -29,7 +29,7 @@
     "description": "Terminal Crawler is a dungeon style game that runs in the terminal.",
     "status": "Complete",
     "tags": ["Python", "HTML", "CSS", "JavaScript"],
-    "image": "assets\\projects\\project-banners\\terminal-crawler.png",
+    "image": "assets/projects/project-banners/terminal-crawler.png",
     "githuburl": "https://github.com/Butterific/terminal-crawler"
   },
   {
@@ -37,7 +37,7 @@
     "description": "Basically a study timer app which has different modes and music.",
     "status": "Complete",
     "tags": ["JavaScript", "HTML", "CSS"],
-    "image": "assets\\projects\\project-banners\\pomodorostudy.png",
+    "image": "assets/projects/project-banners/pomodorostudy.png",
     "url": "https://pomodorostudy.blrc.me/",
     "githuburl": "https://github.com/Butterific/pomodorostudy"
   }
