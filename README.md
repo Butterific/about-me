@@ -16,10 +16,15 @@ I mainly made this project because, before this, I didn't really have anything s
 - `assets/` — Local fonts (`Space Grotesk`, `Knewave`) and project banner images
 - `vercel.json` — Route rewrites (`/experience`, `/c`, `/contribution`, `/contributions`), dev command, and commit hash injection
 
-## Local Development
-
+## Hosting it locally for development 
+via npx
 ```sh
 npx serve
+```
+
+via python
+```sh
+python3 -m http.server 6769
 ```
 
 ## Build Command (Vercel / Cloudflare Pages)
