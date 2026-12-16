@@ -146,7 +146,13 @@ function render_project(direction = 'initial') {
     tag_list.className = 'project-tags';
     for (const tag of project.tags) {
       const item = document.createElement('li');
-      item.textContent = tag;
+      const button = document.createElement('button');
+      button.type = 'button';
+      button.className = 'project-tag';
+      button.textContent = tag;
+      button.setAttribute('aria-label', `Filter projects by ${tag}`);
+      button.addEventListener('click', () => render_project_selector(tag));
+      item.append(button);
       tag_list.append(item);
     }
     slide.append(tag_list);
@@ -210,14 +216,15 @@ function project_matches(project, query, status) {
   return query.split(/\s+/).every((term) => haystack.includes(term));
 }
 
-function render_project_selector() {
+function render_project_selector(initial_query = '') {
   selector_is_open = true;
   picker_toggle.setAttribute('aria-expanded', 'true');
   picker_toggle.textContent = 'Back';
   previous_button.disabled = true;
   next_button.disabled = true;
 
-  let query = '';
+  const initial_search = typeof initial_query === 'string' ? initial_query.trim() : '';
+  let query = initial_search.toLowerCase();
   let status_filter = 'all';
   let matches = [];
   let rendered = 0;
@@ -233,6 +240,7 @@ function render_project_selector() {
   search.type = 'search';
   search.className = 'project-search';
   search.placeholder = 'Search projects';
+  search.value = initial_search;
   search.autocomplete = 'off';
   search.spellcheck = false;
   search.setAttribute('aria-label', 'Search projects');
