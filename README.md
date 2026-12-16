@@ -75,5 +75,5 @@ SHORT=$(printf "%.7s" "${CF_PAGES_COMMIT_SHA:-$VERCEL_GIT_COMMIT_SHA}"); find . 
 
 ## Notes
 
-- Main project stage size: `720x258`
-- Experience stage min-height: `720x320`
+- All the project backgrounds and project banners are: `720x258`
+- All the experience project banner size is: `720x320`
