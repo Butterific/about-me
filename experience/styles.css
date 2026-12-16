@@ -372,13 +372,22 @@ canvas {
   list-style: none;
 }
 
-.work-tags li {
+.work-tag {
   padding: 3px 10px;
   border: 1px solid var(--line);
   border-radius: 999px;
   color: var(--lime);
-  font-size: 12px;
-  font-weight: 600;
+  background: transparent;
+  font: 600 12px/1.2 "Space Grotesk", sans-serif;
+  cursor: pointer;
+  transition: border-color 150ms ease, color 150ms ease, background-color 150ms ease;
+}
+
+.work-tag:hover,
+.work-tag:focus-visible {
+  border-color: var(--lime);
+  color: var(--ink);
+  background: rgba(198, 243, 107, 0.14);
 }
 
 .work-links {

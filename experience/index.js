@@ -123,7 +123,13 @@ function render_work(direction = 'initial') {
   if (Array.isArray(work.tags) && work.tags.length > 0) {
     const tag_list = el('ul', 'work-tags');
     for (const tag of work.tags) {
-      tag_list.append(el('li', '', tag));
+      const item = el('li');
+      const button = el('button', 'work-tag', tag);
+      button.type = 'button';
+      button.setAttribute('aria-label', `Filter works by ${tag}`);
+      button.addEventListener('click', () => render_work_selector(tag));
+      item.append(button);
+      tag_list.append(item);
     }
     body.append(tag_list);
   }
@@ -169,14 +175,15 @@ function work_matches(work, query, status) {
   return query.split(/\s+/).every((term) => haystack.includes(term));
 }
 
-function render_work_selector() {
+function render_work_selector(initial_query = '') {
   selector_is_open = true;
   picker_toggle.setAttribute('aria-expanded', 'true');
   picker_toggle.textContent = 'Back';
   previous_button.disabled = true;
   next_button.disabled = true;
 
-  let query = '';
+  const initial_search = typeof initial_query === 'string' ? initial_query.trim() : '';
+  let query = initial_search.toLowerCase();
   let status_filter = 'all';
   let matches = [];
   let rendered = 0;
@@ -192,6 +199,7 @@ function render_work_selector() {
   search.type = 'search';
   search.className = 'work-search';
   search.placeholder = 'Search works';
+  search.value = initial_search;
   search.autocomplete = 'off';
   search.spellcheck = false;
   search.setAttribute('aria-label', 'Search works');
