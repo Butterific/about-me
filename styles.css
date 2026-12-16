@@ -296,7 +296,8 @@ canvas {
   margin-bottom: 18px;
 }
 
-.pheadings .featurepart .commitpart {
+.pheadings .featurepart,
+.commitpart {
   margin-bottom: 5px;
 }
 
@@ -419,8 +420,8 @@ canvas {
   bottom: -30px;
   left: -30px;
   z-index: 0;
-  width: 100% + 60px;
-  height: 100% + 60px;
+  width: calc(100% + 60px);
+  height: calc(100% + 60px);
   object-fit: cover;
   animation: image-arrive 480ms ease-out 80ms both;
 }
