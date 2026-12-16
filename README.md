@@ -49,8 +49,8 @@ about-me/
 └── vercel.json
 ```
 
-- `index.html`, `index.js`, `styles.css`, `shader.js`, `projects.json` — Main portfolio page
-- `experience/` — Contributions page (`index.html`, `index.js`, `styles.css`, `shader.js`, `work.json`, `assets/`)
+- `index.html`, `index.js`, `styles.css`, `shader.js`, `projects.json` — The files that makeup the main page
+- `experience/` — the files that make up the contributions page (`index.html`, `index.js`, `styles.css`, `shader.js`, `work.json`, `assets/`)
 - `assets/` — Local fonts (`Space Grotesk`, `Knewave`) and project banner images
 - `vercel.json` — Route rewrites (`/experience`, `/c`, `/contribution`, `/contributions`), dev command, and commit hash insertion command for Vercel/Cloudflare Pages deployments
 
