@@ -139,6 +139,9 @@ canvas {
 }
 /* intro buttons */
 .intro-action {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
   flex: 1;
   width: 100%;
   min-height: 48px;
@@ -149,6 +152,7 @@ canvas {
   background: rgba(8, 11, 10, 0.7);
   font: 400 14px/1.2 Knewave, sans-serif;
   text-align: center;
+  text-decoration: none;
   cursor: pointer;
   transition: transform 180ms ease, box-shadow 180ms ease, background-color 180ms ease;
   animation: intro-action-enter 480ms ease-out both;
