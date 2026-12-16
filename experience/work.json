@@ -4,7 +4,7 @@
     "description": "A roblox FTGAME about finding 300+ cheeses in a open world ",
     "status": "Past",
     "tags": ["Developer", "Web Designer", "Tester", "Head Admin"],
-    "image": "assets\\ftc.png",
+    "image": "assets/ftc.png",
     "url": "https://www.roblox.com/games/15962403096/Find-the-Cheeses"
   },
   {
@@ -12,7 +12,7 @@
     "description": "A roblox FTGAME about finding bombs in a open world ",
     "status": "Past",
     "tags": ["Web Manager", "Moderator", "Tester"],
-    "image": "assets\\ftb.png",
+    "image": "assets/ftb.png",
     "url": "https://www.roblox.com/games/117216450158638/FIND-THE-BOMBS"
   },
   {
@@ -20,7 +20,7 @@
     "description": "A fast paced Western third-person shooter built around revolvers, quick aim, and competitive gunfights.",
     "status": "Past",
     "tags": ["Tester"],
-    "image": "assets\\deadshot.webp",
+    "image": "assets/deadshot.webp",
     "url": "https://www.roblox.com/games/125664307137905/DEADSHOT"
   },
   {
@@ -28,7 +28,7 @@
     "description": "A basic incremental game with upgrades.",
     "status": "Past",
     "tags": ["Tester"],
-    "image": "assets\\ut2.png",
+    "image": "assets/ut2.png",
     "url": "https://www.roblox.com/games/103047691970864/Undefineds-Tree-2"
   },
   {
@@ -36,7 +36,7 @@
     "description": "The Honest Truth is a game that is based on many story and adventure games, ",
     "status": "Past",
     "tags": ["Tester"],
-    "image": "assets\\tht.png",
+    "image": "assets/tht.png",
     "url": "https://www.roblox.com/games/88866571322065/The-Honest-Truth"
   }
 ]
