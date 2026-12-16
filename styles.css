@@ -383,6 +383,7 @@ canvas {
   -webkit-backdrop-filter: blur(12px);
   -webkit-user-select: none;
   user-select: none;
+  touch-action: pan-y;
 }
 
 .pslides {

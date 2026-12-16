@@ -16,6 +16,7 @@ let projects = [];
 let active_index = 0;
 let selector_is_open = false;
 let is_scrubbing = false;
+let swipe_start = null;
 
 function update_projects_visibility() {
   const section_is_open = !skills_section.hidden || !about_section.hidden;
@@ -491,6 +492,29 @@ for (const type of ['pointerup', 'pointercancel']) {
     is_scrubbing = false;
   });
 }
+
+// swipe on touch screens
+stage.addEventListener('pointerdown', (event) => {
+  if (event.pointerType === 'touch' && !selector_is_open) {
+    swipe_start = { x: event.clientX, y: event.clientY };
+  }
+});
+
+stage.addEventListener('pointerup', (event) => {
+  if (!swipe_start) {
+    return;
+  }
+  const dx = event.clientX - swipe_start.x;
+  const dy = event.clientY - swipe_start.y;
+  swipe_start = null;
+  if (projects.length > 1 && Math.abs(dx) > 50 && Math.abs(dx) > Math.abs(dy) * 1.5) {
+    move_to(active_index + (dx < 0 ? 1 : -1), dx < 0 ? 'up' : 'down');
+  }
+});
+
+stage.addEventListener('pointercancel', () => {
+  swipe_start = null;
+});
 
 carousel.addEventListener('keydown', (event) => {
   if (selector_is_open || projects.length < 2) {
