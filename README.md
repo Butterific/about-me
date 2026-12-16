@@ -1,7 +1,10 @@
 # butterlabs
 
-Personal developer portfolio and contributions showcase ([butterlabs.app](https://butterlabs.app)), built with HTML, CSS, JavaScript, and Three.js. Hosted on Vercel / Cloudflare Pages and deployed automatically on push.
-
+Welcome to my personal developer portfolio! Built with HTML, CSS, JavaScript. 
+### Deployments
+Currently deployed on: 
+ - vercel @ https://butterlabs.app
+ - cloudflare pages @ https://blrc.me
 ## Features
 
 - **Interactive WebGL Background:** Custom Three.js fluid simulation and instanced terrain grid shader (`shader.js`) with pointer and touch ripples.
