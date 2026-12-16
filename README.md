@@ -1,6 +1,25 @@
-# butterlabs
+<div align="center">
 
-Welcome to my personal developer portfolio! Built with HTML, CSS, JavaScript. 
+  <img src="icon.png" alt="butterlabs logo" width="120" />
+
+  <h1>butterlabs's portfolio</h1>
+
+  <p>My personal portfolio which I use to display my projects and work :p</p>
+
+
+<div align="center">
+  <a href="https://vercel.com/new/clone?repository-url=https://github.com/butterific/about-me">
+    <img src="https://vercel.com/button" height="36" alt="Deploy with Vercel" />
+  </a>
+  <a href="https://deploy.workers.cloudflare.com/?url=https://github.com/butterific/about-me">
+    <img src="https://deploy.workers.cloudflare.com/button" height="36" alt="Deploy to Cloudflare" />
+  </a>
+</div>
+
+</div>
+
+---
+
 ### Deployments
 Currently deployed on: 
  - vercel @ https://butterlabs.app
