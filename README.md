@@ -5,12 +5,9 @@ Welcome to my personal developer portfolio! Built with HTML, CSS, JavaScript.
 Currently deployed on: 
  - vercel @ https://butterlabs.app
  - cloudflare pages @ https://blrc.me
-## Features
+## About the Project
+I mainly made this project because, before this, I didn't really have anything significant or "professional" looking in my portfolio. Not only did this project help me refresh my web dev skills, but it helps me showcase all the projects and work I have done!
 
-- **Interactive WebGL Background:** Custom Three.js fluid simulation and instanced terrain grid shader (`shader.js`) with pointer and touch ripples.
-- **Projects Carousel (`/`):** Driven by `projects.json`, featuring keyboard navigation (`←` / `→`), touch swipe, a draggable position track, searchable `"Choose"` picker with status filters, and clickable tag filtering.
-- **Past Contributions (`/experience`):** Driven by `experience/work.json`, featuring URL hash deep-linking (`#work-name`), touch swipe, `"Browse"` search/filter picker, and clickable tag filtering.
-- **Social & Discord Embeds:** Open Graph metadata and `discord:component-embed` JSON in both pages.
 
 ## Structure
 
