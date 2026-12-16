@@ -11,6 +11,44 @@ I mainly made this project because, before this, I didn't really have anything s
 
 ## Structure
 
+```text
+about-me/
+├── assets/
+│   ├── fonts/
+│   │   ├── Knewave-Regular.ttf
+│   │   └── SpaceGrotesk-Light.ttf
+│   └── projects/
+│       └── project-banners/
+│           ├── butteros.png
+│           ├── fish.gif
+│           ├── pomodorostudy.png
+│           ├── streamables.png
+│           └── terminal-crawler.png
+├── experience/
+│   ├── assets/
+│   │   ├── deadshot.webp
+│   │   ├── ftb.png
+│   │   ├── ftc.png
+│   │   ├── placeholder.png
+│   │   ├── tht.png
+│   │   └── ut2.png
+│   ├── index.html
+│   ├── index.js
+│   ├── shader.js
+│   ├── styles.css
+│   └── work.json
+├── .gitignore
+├── README.md
+├── embed.png
+├── icon.png
+├── index.html
+├── index.js
+├── projects.json
+├── shader.js
+├── styles.css
+└── vercel.json
+```
+
 - `index.html`, `index.js`, `styles.css`, `shader.js`, `projects.json` — Main portfolio page
 - `experience/` — Contributions page (`index.html`, `index.js`, `styles.css`, `shader.js`, `work.json`, `assets/`)
 - `assets/` — Local fonts (`Space Grotesk`, `Knewave`) and project banner images
