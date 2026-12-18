@@ -73,7 +73,7 @@ about-me/
 └── vercel.json
 ```
 
-- `index.html`, `index.js`, `styles.css`, `shader.js`, `projects.json` — The files that makeup the main page
+- `index.html`, `index.js`, `styles.css`, `shader.js`, `projects.json` — The files that make up the main page
 - `experience/` — the files that make up the contributions page (`index.html`, `index.js`, `styles.css`, `shader.js`, `work.json`, `assets/`)
 - `assets/` — Local fonts (`Space Grotesk`, `Knewave`) and project banner images
 - `zines/` — Digital and print zine PDFs, including flattened versions
@@ -81,7 +81,7 @@ about-me/
 
 ## Adding a project
 
-Add a new entry to [`projects.json`](projects.json) with a title, description, status (active, finished, etc), tags (langs etc), and banner image path. Save the banner in `assets/projects/project-banners/`; project banners should be atleast `720x258`(otherwise it looks ugly asl and goes off screen). Add `url` and `githuburl` (optional).
+Add a new entry to [`projects.json`](projects.json) with a title, description, status (for example, `Active` or `Complete`), tags (technologies or other relevant categories), and banner image path. Save the banner in `assets/projects/project-banners/`; project banners should be `720x258`. Include `url` and/or `githuburl` when available.
 
 ```json
 {
@@ -116,7 +116,7 @@ SHORT=$(printf "%.7s" "${CF_PAGES_COMMIT_SHA:-$VERCEL_GIT_COMMIT_SHA}"); find . 
 
 ## Zines (hackclub)
 
-- [Digital zine](zinffes/zine-digital.pdf)
+- [Digital zine](zines/zine-digital.pdf)
 - [Digital zine (flattened)](zines/zine-digital-flattened.pdf)
 - [Print zine](zines/zine-print.pdf)
 - [Print zine (flattened)](zines/zine-print-flattened.pdf)
