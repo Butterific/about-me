@@ -169,7 +169,7 @@ function render_project(direction = 'initial') {
     link.target = '_blank';
     link.rel = 'noopener noreferrer';
     link.textContent = 'View project ↗️';
-    link.setAttribute('aria-label', `View ${project.title} project`);
+    link.setAttribute('aria-label', `View project ↗️: ${project.title}`);
     project_links.append(link);
   }
 
@@ -180,7 +180,7 @@ function render_project(direction = 'initial') {
     link.target = '_blank';
     link.rel = 'noopener noreferrer';
     link.textContent = 'View on GitHub ↗️';
-    link.setAttribute('aria-label', `View ${project.title} on GitHub`);
+    link.setAttribute('aria-label', `View on GitHub ↗️: ${project.title}`);
     project_links.append(link);
   }
 
