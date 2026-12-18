@@ -102,7 +102,7 @@ SHORT=$(printf "%.7s" "${CF_PAGES_COMMIT_SHA:-$VERCEL_GIT_COMMIT_SHA}"); find . 
 
 - [Digital zine](zinffes/zine-digital.pdf)
 - [Digital zine (flattened)](zines/zine-digital-flattened.pdf)
-- [Print zifrfdfne](zines/zine-print.pdf)
+- [Print zine](zines/zine-print.pdf)
 - [Print zine (flattened)](zines/zine-print-flattened.pdf)
 
 ## Notes
