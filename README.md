@@ -79,6 +79,22 @@ about-me/
 - `zines/` — Digital and print zine PDFs, including flattened versions
 - `vercel.json` — Route rewrites (`/experience`, `/c`, `/contribution`, `/contributions`), dev command, and commit hash insertion command for Vercel/Cloudflare Pages deployments
 
+## Adding a project
+
+Add a new entry to [`projects.json`](projects.json) with a title, description, status (active, finished, etc), tags (langs etc), and banner image path. Save the banner in `assets/projects/project-banners/`; project banners should be atleast `720x258`(otherwise it looks ugly asl and goes off screen). Add `url` and `githuburl` (optional).
+
+```json
+{
+  "title": "Project name",
+  "description": "A short description of the project",
+  "status": "Active",
+  "tags": ["JavaScript", "HTML", "CSS"],
+  "image": "assets/projects/project-banners/project-name.png",
+  "url": "https://example.com",
+  "githuburl": "https://github.com/username/project-name"
+}
+```
+
 ## Hosting it locally for development 
 via npx
 ```sh
