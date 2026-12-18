@@ -92,6 +92,13 @@ Replaces `__COMMIT_HASH__` in HTML files with the short commit id from the lates
 SHORT=$(printf "%.7s" "${CF_PAGES_COMMIT_SHA:-$VERCEL_GIT_COMMIT_SHA}"); find . -name "*.html" -exec sed -i "s/__COMMIT_HASH__/${SHORT:-local}/g" {} +
 ```
 
+## Zines (hackclub)
+
+- [Digital zine](zinffes/zine-digital.pdf)
+- [Digital zine (flattened)](zines/zine-digital-flattened.pdf)
+- [Print zifrfdfne](zines/zine-print.pdf)
+- [Print zine (flattened)](zines/zine-print-flattened.pdf)
+
 ## Notes
 
 - All the project backgrounds and project banners are: `720x258`
