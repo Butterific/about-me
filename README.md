@@ -124,4 +124,5 @@ SHORT=$(printf "%.7s" "${CF_PAGES_COMMIT_SHA:-$VERCEL_GIT_COMMIT_SHA}"); find . 
 ## Notes
 
 - All the project backgrounds and project banners are: `720x258`
-- All the experience project banner size is: `720x320`
+- All the experience project banner size is: `720x320
+- shader.js was vibe coded because its to complex for me`
