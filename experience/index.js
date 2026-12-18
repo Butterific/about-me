@@ -33,7 +33,6 @@ function slugify(text) {
   return String(text).toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '');
 }
 
-// deep links: butterlabs.app/experience/#work-name
 function index_from_hash() {
   let slug = '';
   try {
@@ -191,7 +190,6 @@ function render_work_selector(initial_query = '') {
   const panel = document.createElement('div');
   panel.className = 'work-selector-panel';
 
-  // search + count
   const tools = document.createElement('div');
   tools.className = 'work-selector-tools';
 
@@ -212,7 +210,6 @@ function render_work_selector(initial_query = '') {
   tools.append(search, result_count);
   panel.append(tools);
 
-  // status filters, only when there is more than one status
   const statuses = new Map();
   for (const work of works) {
     const key = work_status_key(work);
@@ -247,7 +244,6 @@ function render_work_selector(initial_query = '') {
     panel.append(filters);
   }
 
-  // list
   const list = document.createElement('div');
   list.className = 'work-list';
   list.id = 'work-picker';
@@ -280,7 +276,6 @@ function render_work_selector(initial_query = '') {
     return row;
   }
 
-  // render in chunks so the list stays fast with hundreds of works
   function render_more() {
     const next = matches.slice(rendered, rendered + SELECTOR_CHUNK);
     list.append(...next.map(({ work, index }) => make_row(work, index)));
@@ -324,7 +319,6 @@ function render_work_selector(initial_query = '') {
     refresh();
   });
 
-  // keyboard: search -> list -> search, Escape goes back
   search.addEventListener('keydown', (event) => {
     if (event.key === 'ArrowDown') {
       event.preventDefault();
@@ -367,7 +361,6 @@ function render_work_selector(initial_query = '') {
   stage.replaceChildren(panel);
   refresh();
 
-  // make sure the current work is rendered, then scroll it into view
   const position = matches.findIndex(({ index }) => index === active_index);
   while (position >= rendered && rendered < matches.length && rendered < 200) {
     render_more();
@@ -414,7 +407,6 @@ picker_toggle.addEventListener('click', () => {
 previous_button.addEventListener('click', () => move_to(active_index - 1, 'down'));
 next_button.addEventListener('click', () => move_to(active_index + 1, 'up'));
 
-// position slider: click or drag to jump anywhere
 function index_from_pointer(event) {
   const rail = track.firstElementChild.getBoundingClientRect();
   const ratio = rail.width > 0
