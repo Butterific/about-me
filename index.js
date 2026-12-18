@@ -320,7 +320,6 @@ function render_project_selector(initial_query = '') {
     return row;
   }
 
-  // render in chunks so the list stays fast with hundreds of projects
   function render_more() {
     const next = matches.slice(rendered, rendered + slec_chunk);
     list.append(...next.map(({ project, index }) => make_row(project, index)));
@@ -364,7 +363,6 @@ function render_project_selector(initial_query = '') {
     refresh();
   });
 
-  // keyboard: search -> list -> search, Escape goes back
   search.addEventListener('keydown', (event) => {
     if (event.key === 'ArrowDown') {
       event.preventDefault();
@@ -406,7 +404,6 @@ function render_project_selector(initial_query = '') {
   stage.replaceChildren(panel);
   refresh();
 
-  // make sure the current project is rendered, then scroll it into view
   const position = matches.findIndex(({ index }) => index === active_index);
   while (position >= rendered && rendered < matches.length && rendered < 200) {
     render_more();
@@ -450,7 +447,6 @@ picker_toggle.addEventListener('click', () => {
 previous_button.addEventListener('click', () => move_to(active_index - 1, 'down'));
 next_button.addEventListener('click', () => move_to(active_index + 1, 'up'));
 
-// position slider: click or drag to jump to any project
 function index_from_pointer(event) {
   const rail = track.firstElementChild.getBoundingClientRect();
   const ratio = rail.width > 0
@@ -474,7 +470,6 @@ track.addEventListener('pointerdown', (event) => {
   try {
     track.setPointerCapture(event.pointerId);
   } catch {
-    // capture is optional
   }
   scrub(event);
 });
