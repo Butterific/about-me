@@ -90,7 +90,7 @@ via python
 python3 -m http.server 6769
 ```
 
-## Build Command (Vercel / Cloudflare Pages)
+## Build Command (Vercel / CF Pages)
 
 Replaces `__COMMIT_HASH__` in HTML files with the short commit id from the latest gh commit:
 
