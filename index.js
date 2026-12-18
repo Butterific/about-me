@@ -254,7 +254,6 @@ function render_project_selector(initial_query = '') {
   tools.append(search, result_count);
   panel.append(tools);
 
-  // status filters, only when there is more than one status
   const statuses = new Map();
   for (const project of projects) {
     const key = project_status_key(project);
