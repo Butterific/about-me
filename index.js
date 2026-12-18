@@ -288,7 +288,6 @@ function render_project_selector(initial_query = '') {
     panel.append(filters);
   }
 
-  // list
   const list = document.createElement('div');
   list.className = 'project-list';
   list.id = 'project-picker';
