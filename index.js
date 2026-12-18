@@ -196,7 +196,7 @@ function render_project(direction = 'initial') {
   update_track();
 }
 
-const SELECTOR_CHUNK = 40;
+const slec_chunk = 40;
 
 function project_status_key(project) {
   return typeof project.status === 'string' ? project.status.trim().toLowerCase() : '';
@@ -324,7 +324,7 @@ function render_project_selector(initial_query = '') {
 
   // render in chunks so the list stays fast with hundreds of projects
   function render_more() {
-    const next = matches.slice(rendered, rendered + SELECTOR_CHUNK);
+    const next = matches.slice(rendered, rendered + slec_chunk);
     list.append(...next.map(({ project, index }) => make_row(project, index)));
     rendered += next.length;
   }
