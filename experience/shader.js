@@ -1,3 +1,6 @@
+// ==========================================
+// NOTE TO HACKCLUB REVIEWRS: THIS FILE WAS FULLY AI GENERATED
+// ==========================================
 import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.158.0/build/three.module.js';
 
 // ============== Shaders ==============
