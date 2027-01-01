@@ -7,22 +7,189 @@
     <meta name="description" content="A timeline of projects, milestones, and experiences.">
     <link rel="icon" href="../icon.png" type="image/x-icon">
     <link rel="stylesheet" href="styles.css">
+
+    <!-- EMBED -->
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="butterlabs" />
+    <meta property="og:url" content="https://butterlabs.app/timeline" />
+    <meta property="og:title" content="butterlabs — Timeline" />
+    <meta property="og:description" content="A chronological look at my projects, experiences, and key milestones." />
+
+    <meta property="og:image" content="https://butterlabs.app/embed.png" />
+    <meta property="og:image:type" content="image/png" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content="butterlabs timeline" />
+
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="theme-color" content="#A9E550" />
+    <script id="discord:component-embed" type="application/json">
+    {
+      "component": {
+        "type": 17,
+        "accent_color": 11134288,
+        "components": [
+          {
+            "type": 9,
+            "components": [
+              {
+                "type": 10,
+                "content": "# butterlabs — Timeline\n\nA chronological look at my projects, experiences, and key milestones."
+              }
+            ],
+            "accessory": {
+              "type": 11,
+              "media": { "url": "https://butterlabs.app/icon.png" },
+              "description": "butterlabs icon"
+            }
+          },
+          {
+            "type": 12,
+            "items": [
+              {
+                "media": { "url": "https://butterlabs.app/embed.png" },
+                "description": "butterlabs timeline"
+              }
+            ]
+          },
+          {
+            "type": 14,
+            "divider": true,
+            "spacing": 2
+          },
+          {
+            "type": 14,
+            "divider": false,
+            "spacing": 1
+          },
+          {
+            "type": 1,
+            "components": [
+              {
+                "type": 2,
+                "style": 5,
+                "label": "Portfolio",
+                "url": "https://butterlabs.app"
+              },
+              {
+                "type": 2,
+                "style": 5,
+                "label": "Timeline",
+                "url": "https://butterlabs.app/timeline"
+              },
+              {
+                "type": 2,
+                "style": 5,
+                "label": "Past Contributions",
+                "url": "https://butterlabs.app/experience"
+              },
+              {
+                "type": 2,
+                "style": 5,
+                "label": "GitHub",
+                "url": "https://github.com/butterific"
+              }
+            ]
+          }
+        ]
+      }
+    }
+    </script>
   </head>
   <body>
     <canvas id="background-canvas" aria-hidden="true"></canvas>
     <main class="pshell">
-      <header class="intro">
-        <p class="featurepart">Milestones</p>
-        <h1>My Timeline</h1>
-        <p>A collection of projects, experiences, and other milestones.</p>
+      <header class="top-header">
+        <div class="intro">
+          <p class="featurepart">MILESTONES &amp; JOURNEY</p>
+          <h1>My Timeline</h1>
+          <p class="intro-sub">A look at my experience and key milestones.</p>
+        </div>
+
+        <div class="top-actions">
+          <div class="timeline-stats" id="timeline-stats" aria-live="polite" hidden></div>
+          <nav class="intro-actions" aria-label="Page navigation">
+            <a href="/" class="intro-action">
+              <svg width="15" height="15" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+                <path d="M10 12.5L5.5 8L10 3.5" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"/>
+              </svg>
+              Back Home
+            </a>
+            <a href="/experience" class="intro-action intro-action--subtle">Past Contributions</a>
+          </nav>
+        </div>
       </header>
-      <nav class="intro-actions" aria-label="Page navigation">
-        <a href="/" class="intro-action">Back Home</a>
-      </nav>
+
       <section class="timeline-section" aria-labelledby="timeline-title">
-        <h2 id="timeline-title">Timeline</h2>
+        <h2 id="timeline-title" class="visually-hidden">Timeline Entries</h2>
+
+        <div class="timeline-toolbar" id="timeline-toolbar" hidden>
+          <div class="filter-dropdown" id="filter-dropdown">
+            <button
+              type="button"
+              class="filter-trigger"
+              id="filter-trigger"
+              aria-haspopup="listbox"
+              aria-expanded="false"
+              aria-controls="filter-menu"
+            >
+              <svg width="14" height="14" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+                <path d="M2 4H14M4.5 8H11.5M6.75 12H9.25" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
+              </svg>
+              <span class="filter-trigger-label">Tag:</span>
+              <span class="filter-trigger-value" id="filter-trigger-value">All</span>
+              <svg class="filter-chevron" width="13" height="13" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+                <path d="M4 6L8 10L12 6" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+              </svg>
+            </button>
+            <ul class="filter-menu" id="filter-menu" role="listbox" aria-label="Filter milestones by tag" hidden></ul>
+          </div>
+          <div class="toolbar-right">
+            <span class="milestone-counter" id="milestone-counter" aria-live="polite"></span>
+            <button type="button" class="sort-toggle" id="sort-toggle" aria-pressed="false" title="Toggle chronological order">
+              <svg width="14" height="14" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+                <path d="M4 3V13M4 13L1.75 10.75M4 13L6.25 10.75M12 13V3M12 3L9.75 5.25M12 3L14.25 5.25" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+              </svg>
+              <span id="sort-label">Newest first</span>
+            </button>
+          </div>
+        </div>
+
         <p class="timeline-status" id="timeline-status" role="status">Loading timeline...</p>
-        <ol class="timeline-list" id="timeline-list" hidden></ol>
+
+        <div class="timeline-stage" id="timeline-stage" hidden>
+          <div class="timeline-rail-scroll" id="timeline-rail-scroll">
+            <div class="timeline-rail-track" id="timeline-rail-track">
+              <div class="timeline-rail-line" aria-hidden="true">
+                <div class="timeline-rail-progress" id="timeline-rail-progress"></div>
+              </div>
+              <ol class="timeline-nodes" id="timeline-nodes" role="tablist" aria-label="Timeline milestones"></ol>
+            </div>
+          </div>
+
+          <div class="stage-grid">
+            <div class="spotlight-container" id="spotlight-container" role="tabpanel" aria-live="polite"></div>
+
+            <aside class="milestone-index" aria-label="All milestones">
+              <div class="milestone-index-header">
+                <span class="milestone-index-label">MILESTONE INDEX</span>
+                <div class="index-nav-arrows">
+                  <button type="button" class="nav-arrow" id="prev-btn" aria-label="Previous milestone" title="Previous (Left Arrow)">
+                    <svg width="15" height="15" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+                      <path d="M10 12.5L5.5 8L10 3.5" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"/>
+                    </svg>
+                  </button>
+                  <button type="button" class="nav-arrow" id="next-btn" aria-label="Next milestone" title="Next (Right Arrow)">
+                    <svg width="15" height="15" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+                      <path d="M6 3.5L10.5 8L6 12.5" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"/>
+                    </svg>
+                  </button>
+                </div>
+              </div>
+              <ol class="milestone-index-list" id="milestone-index-list"></ol>
+            </aside>
+          </div>
+        </div>
       </section>
     </main>
     <script type="module" src="../shader.js"></script>

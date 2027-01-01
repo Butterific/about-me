@@ -1,24 +1,19 @@
 [
   {
-    "date": "2025-04",
-    "title": "Milestone title",
-    "description": "What happened or what you worked on.",
-    "categories": ["Project"],
-    "url": "https://example.com"
+    "startDate": "2025-08",
+    "endDate": "2026-11",
+    "title": "Jabeeran Studios",
+    "description": "A roblox game studio thats known for making ft-games. I helped make different parts of the first game and more.",
+    "categories": ["Video Manager", "Tester", "Video Editor", 
+    "Head Admin", "Music Manager", "Developer"],
+    "url": "http://jabeeranstudios.dev/"
   },
   {
-    "date": "2025-04",
-    "title": "Milestone title",
-    "description": "What happened or what you worked on.",
-    "categories": ["Project"],
-    "url": "https://example.com"
-  },
-  {
-    "startDate": "2025-04",
-    "endDate": "2026-05",
-    "title": "Milestone title",
-    "description": "What happened or what you worked on.",
-    "categories": ["Project", "Work"],
-    "url": "https://example.com"
+    "startDate": "2024-01",
+    "endDate": "present",
+    "title": "butterlabs",
+    "description": "The studio that I own and release all my projects from.",
+    "categories": ["Owner", "Lead Developer"],
+    "url": "http://jabeeranstudios.dev/"
   }
 ]
