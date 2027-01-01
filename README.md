@@ -61,6 +61,7 @@ about-me/
 │   ├── shader.js
 │   ├── styles.css
 │   └── work.json
+├── build.mjs
 ├── .gitignore
 ├── README.md
 ├── embed.png
@@ -75,9 +76,10 @@ about-me/
 
 - `index.html`, `index.js`, `styles.css`, `shader.js`, `projects.json` — The files that make up the main page
 - `experience/` — the files that make up the contributions page (`index.html`, `index.js`, `styles.css`, `shader.js`, `work.json`, `assets/`)
+- `build.mjs` — Builds the deployable site in `dist/`, inlining each page's CSS while keeping source CSS separate
 - `assets/` — Local fonts (`Space Grotesk`, `Knewave`) and project banner images
 - `zines/` — Digital and print zine PDFs, including flattened versions
-- `vercel.json` — Route rewrites (`/experience`, `/c`, `/contribution`, `/contributions`), dev command, and commit hash insertion command for Vercel/Cloudflare Pages deployments
+- `vercel.json` — Vercel build/development configuration and route handling
 
 ## Adding a project
 
@@ -106,13 +108,15 @@ via python
 python3 -m http.server 6769
 ```
 
-## Build Command (Vercel / CF Pages)
+## Build
 
-Replaces `__COMMIT_HASH__` in HTML files with the short commit id from the latest gh commit:
+Run `node build.mjs` to build into `dist/`. The build inlines the main and experience stylesheets into their respective HTML pages and leaves the source HTML and CSS unchanged. The deployment command then replaces `__COMMIT_HASH__` in the generated HTML with the short commit hash:
 
 ```sh
-SHORT=$(printf "%.7s" "${CF_PAGES_COMMIT_SHA:-$VERCEL_GIT_COMMIT_SHA}"); find . -name "*.html" -exec sed -i "s/__COMMIT_HASH__/${SHORT:-local}/g" {} +
+node build.mjs && if [ -n "$VERCEL" ] || [ -n "$CF_PAGES" ]; then SHORT=$(printf "%.7s" "${CF_PAGES_COMMIT_SHA:-$VERCEL_GIT_COMMIT_SHA}"); find dist -name "*.html" -exec sed -i "s/__COMMIT_HASH__/${SHORT:-local}/g" {} +; fi
 ```
+
+Vercel uses this command through `vercel.json`. For Cloudflare Pages, set the **Build command** to the command above and **Build output directory** to `dist` in the Pages project settings.
 
 ## Zines (hackclub)
 
