@@ -1,0 +1,24 @@
+[
+  {
+    "date": "2025-04",
+    "title": "Milestone title",
+    "description": "What happened or what you worked on.",
+    "categories": ["Project"],
+    "url": "https://example.com"
+  },
+  {
+    "date": "2025-04",
+    "title": "Milestone title",
+    "description": "What happened or what you worked on.",
+    "categories": ["Project"],
+    "url": "https://example.com"
+  },
+  {
+    "startDate": "2025-04",
+    "endDate": "2026-05",
+    "title": "Milestone title",
+    "description": "What happened or what you worked on.",
+    "categories": ["Project", "Work"],
+    "url": "https://example.com"
+  }
+]

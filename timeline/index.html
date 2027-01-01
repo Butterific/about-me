@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html lang="en" class="page-entering">
+  <head>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta charset="UTF-8">
+    <title>Timeline | butterlabs</title>
+    <meta name="description" content="A timeline of projects, milestones, and experiences.">
+    <link rel="icon" href="../icon.png" type="image/x-icon">
+    <link rel="stylesheet" href="styles.css">
+  </head>
+  <body>
+    <canvas id="background-canvas" aria-hidden="true"></canvas>
+    <main class="pshell">
+      <header class="intro">
+        <p class="featurepart">Milestones</p>
+        <h1>My Timeline</h1>
+        <p>A collection of projects, experiences, and other milestones.</p>
+      </header>
+      <nav class="intro-actions" aria-label="Page navigation">
+        <a href="/" class="intro-action">Back Home</a>
+      </nav>
+      <section class="timeline-section" aria-labelledby="timeline-title">
+        <h2 id="timeline-title">Timeline</h2>
+        <p class="timeline-status" id="timeline-status" role="status">Loading timeline...</p>
+        <ol class="timeline-list" id="timeline-list" hidden></ol>
+      </section>
+    </main>
+    <script type="module" src="../shader.js"></script>
+    <script src="index.js" defer></script>
+  </body>
+</html>

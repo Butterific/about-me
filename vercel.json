@@ -12,6 +12,13 @@
       }
     },
     {
+      "src": "^/timeline$",
+      "status": 308,
+      "headers": {
+        "Location": "/timeline/"
+      }
+    },
+    {
       "src": "^/(?:c|contribution|contributions)/?$",
       "status": 308,
       "headers": {

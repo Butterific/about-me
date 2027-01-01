@@ -61,6 +61,11 @@ about-me/
 │   ├── shader.js
 │   ├── styles.css
 │   └── work.json
+├── timeline/
+│   ├── index.html
+│   ├── index.js
+│   ├── styles.css
+│   └── timeline.json
 ├── .gitignore
 ├── README.md
 ├── embed.png
@@ -75,9 +80,10 @@ about-me/
 
 - `index.html`, `index.js`, `styles.css`, `shader.js`, `projects.json` — The files that make up the main page
 - `experience/` — the files that make up the contributions page (`index.html`, `index.js`, `styles.css`, `shader.js`, `work.json`, `assets/`)
+- `timeline/` — The timeline page and its event data (`index.html`, `index.js`, `styles.css`, `timeline.json`)
 - `assets/` — Local fonts (`Space Grotesk`, `Knewave`) and project banner images
 - `zines/` — Digital and print zine PDFs, including flattened versions
-- `vercel.json` — Route rewrites (`/experience`, `/c`, `/contribution`, `/contributions`), dev command, and commit hash insertion command for Vercel/Cloudflare Pages deployments
+- `vercel.json` — Route redirects, dev command, and commit hash insertion command for Vercel/Cloudflare Pages deployments
 
 ## Adding a project
 
@@ -94,6 +100,23 @@ Add a new entry to [`projects.json`](projects.json) with a title, description, s
   "githuburl": "https://github.com/username/project-name"
 }
 ```
+
+## Adding a timeline event
+
+Add entries to [`timeline/timeline.json`](timeline/timeline.json). A single-date event uses `date`; a duration uses `startDate` and `endDate`. Dates use `YYYY-MM` or `YYYY-MM-DD`, and an ongoing duration uses `"endDate": "present"`. Every event requires a title and description; `categories` is an optional array, and `url` is optional. Events are displayed newest first.
+
+```json
+{
+  "startDate": "2025-04",
+  "endDate": "2026-05",
+  "title": "Milestone title",
+  "description": "What happened or what you worked on.",
+  "categories": ["Project", "Development"],
+  "url": "https://example.com"
+}
+```
+
+For an ongoing event, set `"endDate": "present"` instead. Use `"date"` for a milestone that happened on a single date.
 
 ## Hosting it locally for development 
 via npx
