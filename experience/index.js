@@ -1,3 +1,13 @@
+const page_shell = document.querySelector('.pshell');
+const finish_page_entry = () => document.documentElement.classList.remove('page-entering');
+
+page_shell.addEventListener('animationend', (event) => {
+  if (event.target === page_shell && event.animationName === 'content-enter') {
+    finish_page_entry();
+  }
+});
+window.setTimeout(finish_page_entry, 800);
+
 const carousel = document.querySelector('[dpc]');
 const stage = carousel.querySelector('[data-pstage]');
 const track = carousel.querySelector('[data-work-track]');
